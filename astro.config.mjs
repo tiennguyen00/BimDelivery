@@ -211,7 +211,9 @@ export default defineConfig({
   // components render to static HTML and ship no client JavaScript until that
   // one island asks for it.
   //
-  // `seoIntegration` reads every built page in `astro:build:done` and writes
-  // the sitemap (spec 0023).
-  integrations: [react(), styleguide(), seoIntegration()],
+  // `seoIntegration` reads every built page in `astro:build:done`, checks
+  // its head and headings, and writes the sitemap (spec 0023). With
+  // `enforce: false` a broken rule is logged as a warning; with `true` it
+  // fails the build.
+  integrations: [react(), styleguide(), seoIntegration({ enforce: false })],
 });
