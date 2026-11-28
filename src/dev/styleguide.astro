@@ -43,17 +43,23 @@ import type { BlockAt } from '../lib/service-page';
 import { telHref } from '../lib/contact';
 import { formatAddress } from '../lib/seo';
 import { resolveLocale } from '../i18n/locales';
+import PostCard from '../components/blog/PostCard.astro';
+import PostBody from '../components/blog/PostBody.astro';
+import Pagination from '../components/blog/Pagination.astro';
 import {
   getAboutPage,
+  getBlogPage,
   getContactPage,
   getFaqPage,
   getHomePage,
   getNavigation,
+  getPosts,
   getProjectPage,
   getProjects,
   getServices,
   getSettings,
   getStats,
+  type PostBody as PostBodyValue,
 } from '../lib/content';
 
 const lang = resolveLocale(Astro.currentLocale);
@@ -69,6 +75,8 @@ const [
   about,
   projectPage,
   faqPage,
+  blogPage,
+  posts,
 ] = await Promise.all([
   getHomePage(lang),
   getServices(lang),
@@ -80,6 +88,8 @@ const [
   getAboutPage(lang),
   getProjectPage(lang),
   getFaqPage(lang),
+  getBlogPage(lang),
+  getPosts(lang),
 ]);
 
 /** The whole icon map, in the order Icon.astro declares it. */
@@ -158,6 +168,94 @@ const fullestFacts = byFactCount[0];
 const shortestFacts = byFactCount.at(-1);
 const firstNext =
   firstProject === undefined ? undefined : nextProject(projects, firstProject);
+
+/**
+ * The blog tiles (spec 0021). Real posts when Sanity has any; until then,
+ * cards built from the first projects' titles and covers, so the tiles show
+ * real photos and real title lengths.
+ */
+const sampleCards =
+  posts.length > 0
+    ? posts.slice(0, 3)
+    : projects.slice(0, 3).map((project) => ({
+        slug: project.slug,
+        title: project.title,
+        excerpt: blogPage.seo.description,
+        cover: project.image,
+        publishedAt: '2026-11-28',
+        lang: project.lang,
+      }));
+
+/** A short body with every element a post's body allows. */
+const span = (key: string, text: string, marks: readonly string[] = []) => ({
+  _type: 'span' as const,
+  _key: key,
+  text,
+  marks: [...marks],
+});
+const sampleBody: PostBodyValue = [
+  {
+    _type: 'block',
+    _key: 'p1',
+    style: 'normal',
+    markDefs: [{ _type: 'link', _key: 'l1', href: '/contact-us' }],
+    children: [
+      span('a', 'A paragraph with '),
+      span('b', 'bold', ['strong']),
+      span('c', ', '),
+      span('d', 'italic', ['em']),
+      span('e', ', and '),
+      span('f', 'a link', ['l1']),
+      span('g', ', set in the reading column at the body size.'),
+    ],
+  },
+  {
+    _type: 'block',
+    _key: 'h2',
+    style: 'h2',
+    children: [span('a', 'A body heading 2')],
+  },
+  {
+    _type: 'block',
+    _key: 'h3',
+    style: 'h3',
+    children: [span('a', 'A body heading 3')],
+  },
+  {
+    _type: 'block',
+    _key: 'li1',
+    style: 'normal',
+    listItem: 'bullet',
+    level: 1,
+    children: [span('a', 'A bullet')],
+  },
+  {
+    _type: 'block',
+    _key: 'li2',
+    style: 'normal',
+    listItem: 'bullet',
+    level: 2,
+    children: [span('a', 'A nested bullet')],
+  },
+  {
+    _type: 'block',
+    _key: 'li3',
+    style: 'normal',
+    listItem: 'number',
+    level: 1,
+    children: [span('a', 'A numbered item')],
+  },
+  ...(firstProject === undefined
+    ? []
+    : [
+        {
+          _type: 'bodyImage' as const,
+          _key: 'img',
+          photo: firstProject.image,
+          caption: 'A caption, small and ink muted, under the photo.',
+        },
+      ]),
+];
 
 /**
  * The first service's intro photo and closing call to action (spec 0013),
@@ -1314,6 +1412,46 @@ const headCellClass =
           />
         </div>
       )}
+    </Section>
+
+    <Section labelledBy="sg-blog">
+      <h2 id="sg-blog">Blog pieces</h2>
+      <p class="mt-4 max-w-narrow">
+        The blog's post card, a post's body styles, and the list's pagination
+        (spec 0021). Card: date and excerpt ink muted (5.45:1 on panel), title
+        ink strong (10.35:1). Body: paragraphs ink (11.66:1), headings heading
+        and ink strong (15.83:1), links and list markers accent (7.71:1),
+        captions ink muted (8.33:1). Pagination: secondary buttons and an ink
+        muted status (8.33:1).
+      </p>
+      <p class="mt-3 max-w-narrow text-small text-ink">
+        Until Sanity has posts, the cards borrow the first projects' titles and
+        covers. Tab through a card: one stop, named by its title, with the
+        accent ring round the whole card. The body sits in a 65ch column; check
+        it reads about 65 to 75 characters a line.
+      </p>
+
+      <ul class="mt-8 grid list-none grid-cols-1 gap-6 p-0 md:grid-cols-2 lg:grid-cols-3">
+        {sampleCards.map((post) => (
+          <li>
+            <PostCard post={post} />
+          </li>
+        ))}
+      </ul>
+
+      <div class="mt-8 rounded-ui border border-line p-6">
+        <PostBody body={sampleBody} />
+      </div>
+
+      <div class="mt-8 rounded-ui border border-line p-6">
+        <Pagination
+          labels={blogPage.pagination}
+          page={2}
+          total={3}
+          prevHref="#sg-blog"
+          nextHref="#sg-blog"
+        />
+      </div>
     </Section>
 
     <Section labelledBy="sg-photo-focus">

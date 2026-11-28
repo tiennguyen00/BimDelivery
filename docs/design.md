@@ -1340,6 +1340,54 @@ the fact rows, the head) come from `src/lib/project-detail.ts`.
   `accent` ring. With one project the band is absent, so the link never
   points to its own page.
 
+### The blog · `src/components/blog/`
+
+The SEO team's posts (spec 0021): the list at `/blog` (12 a page, then
+`/blog/page/<n>`) and one page per post at `/blog/<slug>`, each ending in the
+accent `CtaBand`. Every word is the post's own (from Sanity) or the
+`blogPage` entry's; the derived values (pages, dates, heads, the JSON-LD)
+come from `src/lib/blog.ts`. Every band is `canvas`; no new token.
+
+- **`BlogIndex`**, one list page: a `canvas` `Section` with the `h1` and the
+  intro (an `Emphasis` line, `ink`, its `==` phrase `accent`) in a
+  `max-w-narrow` block, then the cards, then `Pagination` when there are two
+  or more pages. With no posts, the empty line (`text-lead`, `ink-muted`,
+  8.33:1) takes the cards' place.
+- **`PostCard`**, one post on the list, built like `Card`: a `panel` card
+  with a `line` border, the cover at 3:2, the date (`text-small`,
+  `ink-muted`, 5.45:1 on panel), the title as an `h2` at `text-h3`
+  (`ink-strong`, 10.35:1), and the excerpt (`ink-muted`, 5.45:1). One link,
+  the title's, stretched over the card, so its name is the title; hover
+  underlines it and lifts the border to `ink-muted`; focus rings the whole
+  card in `accent` (7.71:1 on canvas). One column on a phone, two on a
+  tablet, three from `lg`, `gap-6`. Only the first card of page 1 loads its
+  cover eagerly, at a high fetch priority.
+- **`PostHeader`**, the top of a post, in a narrow `Section`: the back link
+  (`arrow-left`, `accent`, 7.71:1, underlined on hover, 44px tall), the
+  title as the `h1`, the dates (`text-small`, `ink-muted`, 8.33:1, each a
+  `<time>`), and the cover at 3:2 with `rounded-ui`, eager.
+- **`PostBody`**, the body styles, one component per element in
+  `src/components/blog/body/`, in a `max-w-prose` (65ch) column, about 65 to
+  75 characters a line. Paragraphs are the body size in `ink` (11.66:1),
+  `mt-6` apart. The headings step down one size inside the column: a body
+  `h2` is `text-h3` in Playfair, bold, `heading` (15.83:1), `mt-12`; a body
+  `h3` is `text-lead` in EB Garamond, semibold, `ink-strong` (15.83:1),
+  `mt-8`, since Playfair never goes below about 20px. Lists are `list-disc` or
+  `list-decimal` with `accent` markers, `ps-6`, items `space-y-2`, a nested
+  list `mt-2` inside its item. Links are `accent` and underlined at rest
+  (7.71:1, never colour alone), the underline thickening on hover. Photos are
+  `<figure>`s, `my-10`, `rounded-ui`, lazy, at the column's width; a caption
+  is `text-small` `ink-muted` (8.33:1), `mt-3`.
+- **`Pagination`**, a labelled nav: the newer page's link on the start side
+  and the older page's on the end side, both secondary buttons (`accent`
+  border and label, 7.71:1; on hover an `accent` fill with `on-accent`,
+  7.71:1), and "Page 2 of 3" between them in `ink-muted` (8.33:1) with
+  `aria-current="page"`, not a link. Stacked and centred below `md`, three
+  columns from `md`.
+- **Motion**: the list's heading block and the post's header play the CSS
+  `entrance` (below); the cards rise with the scroll reveal stagger; the body
+  does not move.
+
 ## Focus and motion
 
 Two rules, chosen by the surface, and no exceptions (spec 0003, revised
@@ -1456,7 +1504,10 @@ pages use the same reveal script and add the carousel (spec 0013).
   `StatsBand`'s `entranceFrom`). The FAQ (spec 0020): the hero's eyebrow,
   title, and intro at 0 to 2, and nothing else there, because a linked
   question is scrolled into place on load and a column still rising would
-  leave it 24px off. It runs with JavaScript off, and under reduced
+  leave it 24px off. The blog (spec 0021): the list's `h1` and intro at 0
+  and 1; a post's back link, title, dates, and cover at 0 to 3. The list's
+  cards take the scroll reveal stagger, not the entrance, so a first row in
+  view at load stays still. It runs with JavaScript off, and under reduced
   motion it does not run, so everything is simply there. It moves by
   `translate`, so nothing around it shifts. **Never** combine it with
   `data-reveal` on one element; the About band takes no scroll reveal for that
