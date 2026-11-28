@@ -9,6 +9,7 @@
  */
 import type { Locale } from '../i18n/locales';
 import type { Project, ProjectCategory, ProjectPage } from './content';
+import { withSiteName } from './seo';
 
 /** A project's page, `/project/<slug>`. */
 export const projectHref = (slug: string): string => `/project/${slug}`;
@@ -138,7 +139,7 @@ export const projectFacts = (
 };
 
 /**
- * The page head: the entry's `seo` when it sets one, otherwise
+ * The page head's words: the entry's `seo` when it sets one, otherwise
  * `<title> | <site name>` and the summary.
  */
 export const projectHead = (
@@ -146,6 +147,6 @@ export const projectHead = (
   siteName: string,
 ): Readonly<{ title: string; description: string }> =>
   project.seo ?? {
-    title: `${project.title} | ${siteName}`,
+    title: withSiteName(project.title, siteName),
     description: project.summary,
   };

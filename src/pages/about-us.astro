@@ -43,7 +43,7 @@ const serviceSide = (index: number): 'start' | 'end' =>
   index % 2 === 0 ? 'end' : 'start';
 ---
 
-<PageLayout title={about.seo.title} description={about.seo.description}>
+<PageLayout head={{ ...about.seo, image: photo(about.intro.image) }}>
   <SplitBand
     headingLevel={1}
     heading={about.intro.heading}

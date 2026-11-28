@@ -4,6 +4,12 @@ tagline: Precise BIM and Revit models, delivered on time.
 logo:
   src: ../../../assets/images/brand/logo.svg
   alt: BIM Delivery
+# The share card for a page with no photo of its own (spec 0023): the home
+# hero, cropped to 1200 by 630 at build. Swap it for a designed brand card
+# when there is one.
+shareImage:
+  src: ../../../assets/images/home/banner-homepage.jpg
+  alt: A residential tower and terraced hillside homes at dusk, their windows and pools lit warm among the trees
 contact:
   email: info@bimdelivery.vn
   phone: '0968906789'

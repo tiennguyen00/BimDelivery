@@ -11,6 +11,12 @@ export type Locale = (typeof LOCALES)[number];
 
 export const DEFAULT_LOCALE: Locale = 'en';
 
+/**
+ * Each language's `og:locale` (spec 0023), the form share scrapers read.
+ * Typed by `Locale`, so a new language cannot ship without its entry.
+ */
+export const OG_LOCALES: Readonly<Record<Locale, string>> = { en: 'en_US' };
+
 const isLocale = (value: string): value is Locale =>
   (LOCALES as readonly string[]).includes(value);
 

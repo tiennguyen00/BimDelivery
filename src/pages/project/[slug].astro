@@ -80,7 +80,7 @@ const facts = projectFacts(project, detail, project.lang);
 const OVERVIEW_ID = 'project-overview';
 ---
 
-<PageLayout title={head.title} description={head.description}>
+<PageLayout head={{ ...head, image: project.image }}>
   <link slot="head" rel="preconnect" href="https://cdn.sanity.io" />
 
   <SplitBand

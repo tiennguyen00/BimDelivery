@@ -39,7 +39,12 @@ const page = await getFaqPage(lang);
 const faqSchema = jsonLdScript(faqPageJsonLd(page.questions));
 ---
 
-<PageLayout title={page.seo.title} description={page.seo.description}>
+<PageLayout
+  head={{
+    ...page.seo,
+    image: { src: page.hero.image.src, alt: page.hero.image.alt ?? '' },
+  }}
+>
   <Fragment slot="head">
     <script is:inline type="application/ld+json" set:html={faqSchema}></script>
   </Fragment>

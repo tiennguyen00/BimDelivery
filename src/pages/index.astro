@@ -141,7 +141,12 @@ const serviceRow =
         : SERVICE_ROWS[4];
 ---
 
-<PageLayout title={home.seo.title} description={home.seo.description}>
+<PageLayout
+  head={{
+    ...home.seo,
+    image: { src: home.hero.image.src, alt: home.hero.image.alt ?? '' },
+  }}
+>
   {/**
    * 1. Hero. Its own full bleed photo band, not a Section tone, and the only
    * band on the site that slides up under the header card. It also carries

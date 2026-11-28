@@ -65,7 +65,12 @@ const cardEntrance = (index: number) => ({
 });
 ---
 
-<PageLayout title={page.seo.title} description={page.seo.description}>
+<PageLayout
+  head={{
+    ...page.seo,
+    image: { src: page.photo.src, alt: page.photo.alt ?? '' },
+  }}
+>
   <Section tone="canvas" labelledBy="intro-heading">
     <IntroBand
       heading={page.heading}

@@ -213,6 +213,12 @@ const settings = defineCollection({
       tagline: text,
       /** The light mark, for the dark header and footer alike. */
       logo: imageSchema(image),
+      /**
+       * The share card photo for a page that has none of its own (spec
+       * 0023). Cropped to 1200 by 630 at build. Its alt is required, since
+       * it becomes `og:image:alt`.
+       */
+      shareImage: z.strictObject({ src: image(), alt: text }),
       contact: z.object({
         email: z.email(),
         phone: text,

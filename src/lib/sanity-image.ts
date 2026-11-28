@@ -40,8 +40,10 @@ export type SanityPhoto = Readonly<{
  */
 export type PhotoSource = SanityPhoto | Readonly<{ src: string; alt: string }>;
 
-export const isSanityPhoto = (photo: PhotoSource): photo is SanityPhoto =>
-  'source' in photo && photo.source === 'sanity';
+/** A Sanity upload, as against a `{ src, alt }` photo (a link or a local file). */
+export const isSanityPhoto = (
+  photo: SanityPhoto | Readonly<{ src: unknown; alt: string }>,
+): photo is SanityPhoto => 'source' in photo && photo.source === 'sanity';
 
 /** The kept part of the original, in its pixels. */
 export type PhotoRect = Readonly<{
@@ -143,20 +145,69 @@ export const photoSrcset = (
 const clamp01 = (value: number): number => Math.min(1, Math.max(0, value));
 
 const percent = (fraction: number): string =>
-  `${Math.round(clamp01(fraction) * 1000) / 10}%`;
+  `${Math.round(fraction * 1000) / 10}%`;
 
 /**
- * The focal point inside its frame, as `object-position`. The hotspot is a
- * fraction of the original, so it is made relative to the kept rectangle
- * first. With no hotspot the photo is centred.
+ * The focal point as a fraction of the kept rectangle, each axis from 0 to
+ * 1. The hotspot is a fraction of the original, so it is made relative to
+ * the editor's crop first. With no hotspot the photo is centred.
  */
-export const photoPosition = (photo: SanityPhoto): string => {
+const focalPoint = (photo: SanityPhoto): PhotoHotspot => {
   const { hotspot } = photo;
-  if (hotspot === undefined) return '50% 50%';
+  if (hotspot === undefined) return { x: 0.5, y: 0.5 };
   const crop = photo.crop ?? { top: 0, bottom: 0, left: 0, right: 0 };
   const keptX = 1 - crop.left - crop.right;
   const keptY = 1 - crop.top - crop.bottom;
-  const x = keptX > 0 ? (hotspot.x - crop.left) / keptX : 0.5;
-  const y = keptY > 0 ? (hotspot.y - crop.top) / keptY : 0.5;
+  return {
+    x: clamp01(keptX > 0 ? (hotspot.x - crop.left) / keptX : 0.5),
+    y: clamp01(keptY > 0 ? (hotspot.y - crop.top) / keptY : 0.5),
+  };
+};
+
+/** The focal point inside its frame, as `object-position`. */
+export const photoPosition = (photo: SanityPhoto): string => {
+  const { x, y } = focalPoint(photo);
   return `${percent(x)} ${percent(y)}`;
+};
+
+/** A share card's size: the one Facebook, LinkedIn, and X all draw. */
+export const SHARE_WIDTH = 1200;
+export const SHARE_HEIGHT = 630;
+
+/**
+ * The photo as a share card (spec 0023): the editor's crop as `rect`, then
+ * cut to 1200 by 630 around the focal point, as a JPEG, since some share
+ * scrapers still refuse WebP and AVIF. The CDN reads `fp-x` and `fp-y`
+ * against the `rect`, not the original (checked on 2026-11-28 with a crop of
+ * one half of a real upload), so they are `focalPoint`'s fractions.
+ */
+export const shareImageUrl = (photo: SanityPhoto): string => {
+  const params = new URLSearchParams();
+  if (isCropped(photo.crop)) {
+    const rect = photoRect(photo);
+    params.set(
+      'rect',
+      [rect.left, rect.top, rect.width, rect.height].join(','),
+    );
+  }
+  const { x, y } = focalPoint(photo);
+  params.set('w', String(SHARE_WIDTH));
+  params.set('h', String(SHARE_HEIGHT));
+  params.set('fit', 'crop');
+  params.set('crop', 'focalpoint');
+  params.set('fp-x', String(Math.round(x * 1000) / 1000));
+  params.set('fp-y', String(Math.round(y * 1000) / 1000));
+  params.set('fm', 'jpg');
+  params.set('q', '80');
+  return `${photo.url}?${params.toString().replaceAll('%2C', ',')}`;
+};
+
+/**
+ * Whether the card comes out at its full 1200 by 630. The CDN never blows a
+ * photo up, so a smaller kept rectangle gives a smaller card, which must not
+ * claim the full size in its tags.
+ */
+export const isFullShareSize = (photo: SanityPhoto): boolean => {
+  const { width, height } = photoRect(photo);
+  return width >= SHARE_WIDTH && height >= SHARE_HEIGHT;
 };

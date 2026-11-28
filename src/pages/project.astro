@@ -36,7 +36,12 @@ const FILTER_ID = 'project-filter';
 const LIST_ID = 'project-list';
 ---
 
-<PageLayout title={page.seo.title} description={page.seo.description}>
+<PageLayout
+  head={{
+    ...page.seo,
+    image: { src: page.hero.image.src, alt: page.hero.image.alt ?? '' },
+  }}
+>
   {/* The tiles' photos load from Sanity's image CDN (spec 0019). */}
   {projects.length > 0 && (
     <link slot="head" rel="preconnect" href="https://cdn.sanity.io" />

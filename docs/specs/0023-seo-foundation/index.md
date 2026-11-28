@@ -1,7 +1,7 @@
 # 0023. SEO foundation: one address per page, a full head, and a build step that checks every page
 
 **Date**: 2026-11-27
-**Status**: Proposed
+**Status**: In Progress
 **Scope feature**: 11, SEO foundation (`docs/scope/scope.md`)
 **Feeds**: [0021](../0021-blog-in-sanity/index.md) (its *What this needs from feature 11* contract is answered in *What spec 0021 gets* below)
 **Amends**: [0001](../0001-stack-and-architecture/index.md) (`build.format: 'file'` and `trailingSlash: 'never'`) · [0002](../0002-content-model/index.md) (`settings`: the address splits, `website` goes, `legalName` and `shareImage` arrive) · [0004](../0004-site-shell/index.md) (`PageLayout` takes one `head` prop; the header's current page check normalises `.html`) · [0015](../0015-project-detail-pages/index.md) (`projectHead` uses `withSiteName`; breadcrumbs on detail pages)

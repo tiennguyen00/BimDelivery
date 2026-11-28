@@ -4,6 +4,7 @@ import cloudflare from '@astrojs/cloudflare';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@astrojs/react';
 import { styleguide } from './src/dev/styleguide-integration.ts';
+import { seoIntegration } from './src/build/seo-integration.ts';
 import { DEFAULT_LOCALE, LOCALES } from './src/i18n/locales.ts';
 
 // https://astro.build/config
@@ -168,11 +169,26 @@ export default defineConfig({
 
   // The address the live Worker answers on, the apex domain its route in
   // wrangler.jsonc serves (spec 0020). Pages read it as `Astro.site` and build
-  // absolute URLs with `new URL(path, Astro.site)`: feature 11's canonical
-  // URLs and sitemap, when they come. Not `www`, which the Worker's route
-  // does not list.
+  // absolute URLs with `new URL(path, Astro.site)`: every canonical, share
+  // card, and sitemap address (spec 0023). Not `www`, which a Cloudflare
+  // Redirect Rule sends here with a 301 before the Worker runs.
   site: 'https://bimdelivery.vn',
 
+  // One address per page (spec 0023): `/about-us`, never `/about-us/`. Each
+  // route builds to a file named for it (`about-us.html`, not
+  // `about-us/index.html`), which Cloudflare's static assets serve at the
+  // address with no slash and answer the slashed one with a redirect to it.
+  // A side effect to remember: at build `Astro.url.pathname` now ends in
+  // `.html`, so code that reads it goes through `canonicalPath` in
+  // src/lib/seo.ts. In `pnpm dev`, `/about-us/` answers 404; that is
+  // expected, test the slash redirect on a build.
+  trailingSlash: 'never',
+  build: { format: 'file' },
+
+  // RULE (spec 0023): removing or renaming a page route adds its 301 here in
+  // the same change, so an old address in a search result or a saved link
+  // lands on the page that replaced it instead of the 404 page.
+  //
   // The FAQ's five region pages, live from 2026-11-24 until the FAQ became
   // one page on 2026-11-26 (spec 0020). Their old addresses, in links and
   // search results, land on `/faq` instead of the 404 page.
@@ -194,5 +210,8 @@ export default defineConfig({
   // (spec 0001). Nothing is hydrated by default, so the design system's React
   // components render to static HTML and ship no client JavaScript until that
   // one island asks for it.
-  integrations: [react(), styleguide()],
+  //
+  // `seoIntegration` reads every built page in `astro:build:done` and writes
+  // the sitemap (spec 0023).
+  integrations: [react(), styleguide(), seoIntegration()],
 });
