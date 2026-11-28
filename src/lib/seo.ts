@@ -35,6 +35,133 @@ export const canonicalUrl = (pathname: string, site: URL): string =>
 export const withSiteName = (title: string, siteName: string): string =>
   `${title} | ${siteName}`;
 
+// The company's facts
+
+/**
+ * The countries an office address may be in, each with its calling code
+ * (spec 0023). `settings.contact.address.country` is an enum of these keys,
+ * so an address in a country missing here fails the build.
+ */
+export const COUNTRIES = ['VN'] as const;
+
+export type Country = (typeof COUNTRIES)[number];
+
+export const CALLING_CODES: Readonly<Record<Country, string>> = { VN: '84' };
+
+/**
+ * A phone as written for people (digits with optional spaces, dots, dashes,
+ * and parentheses) in international form: only the digits stay; a number
+ * written with a leading `+` keeps it, and any other drops one leading `0`
+ * and takes the country's code. `0968906789` in `VN` gives `+84968906789`.
+ */
+export const internationalPhone = (phone: string, country: Country): string => {
+  const written = phone.trim();
+  const digits = written.replaceAll(/\D/g, '');
+  return written.startsWith('+')
+    ? `+${digits}`
+    : `+${CALLING_CODES[country]}${digits.replace(/^0/, '')}`;
+};
+
+export type PostalAddress = Readonly<{
+  street: string;
+  city: string;
+  country: Country;
+}>;
+
+/** The address as one line for people: `street, city`. */
+export const formatAddress = (address: PostalAddress): string =>
+  `${address.street}, ${address.city}`;
+
+/**
+ * The profile links worth naming as the company's (`sameAs`): a link to a
+ * network's bare homepage, such as a placeholder `https://www.facebook.com/`,
+ * says nothing about the company and is left out.
+ */
+export const sameAsLinks = (
+  social: readonly Readonly<{ url: string }>[],
+): readonly string[] =>
+  social
+    .map((account) => account.url)
+    .filter((url) => new URL(url).pathname.replace(/\/+$/, '') !== '');
+
+// Structured data
+
+/** What the site graph needs from `settings`. */
+export type SiteFacts = Readonly<{
+  siteName: string;
+  legalName?: string;
+  contact: Readonly<{ email: string; phone: string; address: PostalAddress }>;
+  social: readonly Readonly<{ url: string }>[];
+}>;
+
+/** A trail of pages as a `BreadcrumbList`, each item its canonical address. */
+export const breadcrumbList = (crumbs: readonly Crumb[], site: URL) => ({
+  '@type': 'BreadcrumbList',
+  itemListElement: crumbs.map((crumb, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: crumb.name,
+    item: canonicalUrl(crumb.path, site),
+  })),
+});
+
+/**
+ * The company's facts for machines (AC-7, AC-8): one `@graph` holding the
+ * `Organization`, the `WebSite` it publishes, and the page's breadcrumbs
+ * when it has any. Both `@id`s are fixed addresses on `site`, so other
+ * structured data (a blog post's `author`, spec 0021) can point at them.
+ * Write it through `jsonLdScript`, so no `<` can close the script.
+ */
+export const siteGraph = ({
+  settings,
+  site,
+  lang,
+  breadcrumbs,
+}: Readonly<{
+  settings: SiteFacts;
+  site: URL;
+  lang: string;
+  breadcrumbs?: readonly Crumb[];
+}>) => {
+  const home = new URL('/', site).href;
+  const organizationId = new URL('/#organization', site).href;
+  const { contact } = settings;
+  const sameAs = sameAsLinks(settings.social);
+  const organization = {
+    '@type': 'Organization',
+    '@id': organizationId,
+    name: settings.siteName,
+    ...(settings.legalName !== undefined && { legalName: settings.legalName }),
+    url: home,
+    logo: new URL('/apple-touch-icon.png', site).href,
+    email: contact.email,
+    telephone: internationalPhone(contact.phone, contact.address.country),
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: contact.address.street,
+      addressLocality: contact.address.city,
+      addressCountry: contact.address.country,
+    },
+    ...(sameAs.length > 0 && { sameAs }),
+  };
+  const website = {
+    '@type': 'WebSite',
+    '@id': new URL('/#website', site).href,
+    name: settings.siteName,
+    url: home,
+    inLanguage: lang,
+    publisher: { '@id': organizationId },
+  };
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      organization,
+      website,
+      ...(breadcrumbs === undefined ? [] : [breadcrumbList(breadcrumbs, site)]),
+    ],
+  };
+};
+
 // Crawl rules
 
 /**

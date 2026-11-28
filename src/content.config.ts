@@ -26,6 +26,7 @@ import {
 } from 'astro:env/server';
 import { LOCALES } from './i18n/locales';
 import { hasBalancedEmphasis } from './lib/emphasis';
+import { COUNTRIES } from './lib/seo';
 import {
   INTRO_MAX,
   LOD_LEVELS,
@@ -219,11 +220,20 @@ const settings = defineCollection({
        * it becomes `og:image:alt`.
        */
       shareImage: z.strictObject({ src: image(), alt: text }),
-      contact: z.object({
+      /** The registered company name, for the structured data only. */
+      legalName: text.optional(),
+      // Strict, so a leftover field (such as the removed `website`, now
+      // `site` in astro.config.mjs) fails the build by name.
+      contact: z.strictObject({
         email: z.email(),
+        /** As written for people; links dial it in international form. */
         phone: text,
-        address: text,
-        website: z.url({ protocol: /^https$/ }).optional(),
+        /** Shown as `street, city`; `country` picks the phone's calling code. */
+        address: z.strictObject({
+          street: text,
+          city: text,
+          country: z.enum(COUNTRIES),
+        }),
       }),
       social: z.array(
         z.object({

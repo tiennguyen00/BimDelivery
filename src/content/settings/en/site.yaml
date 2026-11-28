@@ -10,11 +10,15 @@ logo:
 shareImage:
   src: ../../../assets/images/home/banner-homepage.jpg
   alt: A residential tower and terraced hillside homes at dusk, their windows and pools lit warm among the trees
+# legalName: the registered company name, for search engines only. Left out
+# until it is confirmed; add it here and it reaches the structured data.
 contact:
   email: info@bimdelivery.vn
   phone: '0968906789'
-  address: 72/24 Phan Dang Luu, Duc Nhuan Ward, HCMC
-  website: https://www.bimdelivery.vn
+  address:
+    street: 72/24 Phan Dang Luu, Duc Nhuan Ward
+    city: Ho Chi Minh City
+    country: VN
 # Placeholder profile links until the real accounts are confirmed.
 social:
   - network: facebook

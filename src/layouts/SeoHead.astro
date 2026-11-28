@@ -1,7 +1,8 @@
 ---
 /**
  * The search and sharing part of every public page's `<head>` (spec 0023):
- * the canonical address, the robots tag, and the share card. `BaseLayout`
+ * the canonical address, the robots tag, the share card, and the site graph
+ * (the company, the site, and the page's breadcrumbs as JSON-LD). `BaseLayout`
  * writes the `<title>` and the description; `PageLayout` renders this in
  * `BaseLayout`'s `head` slot.
  *
@@ -33,7 +34,13 @@ import {
   isSanityPhoto,
   shareImageUrl,
 } from '../lib/sanity-image';
-import { canonicalUrl, type PageHead, type ShareSource } from '../lib/seo';
+import { jsonLdScript } from '../lib/faq';
+import {
+  canonicalUrl,
+  siteGraph,
+  type PageHead,
+  type ShareSource,
+} from '../lib/seo';
 
 interface Props {
   head: PageHead;
@@ -78,6 +85,11 @@ const card =
   canonical === undefined
     ? undefined
     : await shareCard(head.image ?? settings.shareImage);
+
+/** The company, the site, and the page's breadcrumbs, on every page. */
+const graph = jsonLdScript(
+  siteGraph({ settings, site, lang, breadcrumbs: head.breadcrumbs }),
+);
 ---
 
 {canonical && <link rel="canonical" href={canonical} />}
@@ -115,3 +127,4 @@ const card =
     <meta name="twitter:card" content="summary_large_image" />
   </>
 )}
+<script is:inline type="application/ld+json" set:html={graph}></script>

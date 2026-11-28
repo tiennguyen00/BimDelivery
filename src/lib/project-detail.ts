@@ -8,8 +8,14 @@
  * reads the same and the numbers follow the page's locale in one place.
  */
 import type { Locale } from '../i18n/locales';
-import type { Project, ProjectCategory, ProjectPage } from './content';
-import { withSiteName } from './seo';
+import type {
+  Link,
+  NavItem,
+  Project,
+  ProjectCategory,
+  ProjectPage,
+} from './content';
+import { withSiteName, type Crumb } from './seo';
 
 /** A project's page, `/project/<slug>`. */
 export const projectHref = (slug: string): string => `/project/${slug}`;
@@ -136,6 +142,39 @@ export const projectFacts = (
     if (value === undefined) return [];
     return links === undefined ? [{ label, value }] : [{ label, value, links }];
   });
+};
+
+/**
+ * The two pages above every project detail in its breadcrumbs (spec 0023):
+ * Home and the Project list. Their names are the navigation's own labels for
+ * these paths, so the trail reads as the menu does; `content-gate.ts` fails
+ * the build when the navigation lacks either link.
+ */
+export const BREADCRUMB_PARENTS = ['/', '/project'] as const;
+
+/** The label of the navigation link to `href`, if the menu has one. */
+export const navLabel = (
+  items: readonly NavItem[],
+  href: string,
+): string | undefined =>
+  items.find((item): item is Link => 'href' in item && item.href === href)
+    ?.label;
+
+/**
+ * Home, Project, then the project itself. Absent only when the navigation
+ * lacks a link the trail names, which the content gate already refuses.
+ */
+export const projectBreadcrumbs = (
+  items: readonly NavItem[],
+  project: Project,
+): readonly [Crumb, Crumb, Crumb] | undefined => {
+  const [home, list] = BREADCRUMB_PARENTS.map((href) => navLabel(items, href));
+  if (home === undefined || list === undefined) return undefined;
+  return [
+    { name: home, path: '/' },
+    { name: list, path: '/project' },
+    { name: project.title, path: projectHref(project.slug) },
+  ];
 };
 
 /**

@@ -48,6 +48,7 @@ import {
   cx,
 } from '../ui/styles';
 import { telHref } from '../../lib/contact';
+import type { Country } from '../../lib/seo';
 
 interface Props {
   heading: string;
@@ -59,6 +60,8 @@ interface Props {
   noScript: string;
   email: string;
   phone: string;
+  /** The office's country, whose calling code the phone link dials. */
+  country: Country;
   /**
    * The heading's `--entrance-step`, the form's is the next. Without it the
    * band does not move on load.
@@ -66,8 +69,16 @@ interface Props {
   entranceFrom?: number;
 }
 
-const { heading, headingId, background, noScript, email, phone, entranceFrom } =
-  Astro.props;
+const {
+  heading,
+  headingId,
+  background,
+  noScript,
+  email,
+  phone,
+  country,
+  entranceFrom,
+} = Astro.props;
 ---
 
 <section
@@ -122,7 +133,7 @@ const { heading, headingId, background, noScript, email, phone, entranceFrom } =
               >
                 {email}
               </a>
-              <a href={telHref(phone)} class="font-semibold underline">
+              <a href={telHref(phone, country)} class="font-semibold underline">
                 {phone}
               </a>
             </p>

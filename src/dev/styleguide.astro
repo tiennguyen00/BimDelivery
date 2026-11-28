@@ -41,6 +41,7 @@ import { nextProject, projectFacts, projectHref } from '../lib/project-detail';
 import { galleryTiles } from '../lib/project-gallery';
 import type { BlockAt } from '../lib/service-page';
 import { telHref } from '../lib/contact';
+import { formatAddress } from '../lib/seo';
 import { resolveLocale } from '../i18n/locales';
 import {
   getAboutPage,
@@ -1372,6 +1373,7 @@ const headCellClass =
       noScript={contact.form.noScript}
       email={contact.details.email}
       phone={contact.details.phone}
+      country={contact.details.address.country}
     >
       <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
         <TextField
@@ -1429,14 +1431,14 @@ const headCellClass =
         heading={contact.cards.talk.heading}
         body={{
           label: contact.details.phone,
-          href: telHref(contact.details.phone),
+          href: telHref(contact.details.phone, contact.details.address.country),
         }}
       />
       <ContactCard
         slot="cards"
         icon="map-pin"
         heading={contact.cards.visit.heading}
-        body={contact.details.address}
+        body={formatAddress(contact.details.address)}
       />
       <ContactCard
         slot="cards"

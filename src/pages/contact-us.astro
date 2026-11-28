@@ -27,6 +27,7 @@ import { entranceClass, entranceStyle } from '../components/ui/entrance';
 import { resolveLocale } from '../i18n/locales';
 import { getContactPage, getServices } from '../lib/content';
 import { telHref } from '../lib/contact';
+import { formatAddress } from '../lib/seo';
 
 const lang = resolveLocale(Astro.currentLocale);
 
@@ -88,6 +89,7 @@ const cardEntrance = (index: number) => ({
     noScript={form.noScript}
     email={details.email}
     phone={details.phone}
+    country={details.address.country}
     entranceFrom={FORM_ENTRANCE}
   >
     <ContactForm
@@ -103,14 +105,17 @@ const cardEntrance = (index: number) => ({
       slot="cards"
       icon="headset"
       heading={page.cards.talk.heading}
-      body={{ label: details.phone, href: telHref(details.phone) }}
+      body={{
+        label: details.phone,
+        href: telHref(details.phone, details.address.country),
+      }}
       {...cardEntrance(0)}
     />
     <ContactCard
       slot="cards"
       icon="map-pin"
       heading={page.cards.visit.heading}
-      body={details.address}
+      body={formatAddress(details.address)}
       {...cardEntrance(1)}
     />
     <ContactCard
