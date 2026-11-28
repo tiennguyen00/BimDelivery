@@ -131,3 +131,37 @@ already shared keep working. An `id` is lowercase kebab case, unique on the
 page, never starts with `faq-`, and is never `main`. The page holds 1 to 30
 questions. A new question shows in the list, the search, and the page's
 structured data with no code change.
+
+## Site settings and search
+
+`settings/<lang>/site.yaml` holds what every page shares: the site name, the
+logo, the contact details, the social links, and the footer copy. Spec 0023
+added and changed these fields:
+
+- `shareImage` (required): the share card photo for a page with no photo of
+  its own, with its `alt`. The build crops it to 1200 by 630. Today it is the
+  home hero; swap it for a designed brand card when there is one.
+- `legalName` (optional): the registered company name. It appears only in
+  the structured data search engines read. Leave it out until it is
+  confirmed.
+- `contact.address` is three fields: `street`, `city`, and `country` (a code
+  such as `VN`). Pages show `street, city`. The country picks the calling
+  code that every phone link dials, so `0968906789` becomes
+  `tel:+84968906789`. A country needs an entry in `CALLING_CODES` in
+  `src/lib/seo.ts` before an address can use it.
+- `contact.website` is gone. The footer's website line reads `site` in
+  `astro.config.mjs`.
+- `social` links that point at a network's bare homepage (such as
+  `https://www.facebook.com/`) are left out of the structured data. Paste the
+  real profile addresses and they reach it with no code change.
+
+### Search titles and descriptions
+
+Every page entry's `seo` sets its title (at most 60 characters) and its
+description (50 to 160). A project without its own `seo` in the Studio uses
+`<title> | <site name>` and its summary. After every build a check reads each
+page. Two pages sharing a title or a description, a page lacking one, or
+headings that skip a level are problems: with `seoIntegration({ enforce:
+true })` in `astro.config.mjs` they fail the build, and with `enforce: false`
+they are logged as warnings. A length outside those limits is always only a
+warning. Give each page its own words.

@@ -228,12 +228,12 @@ spec [0020](../specs/0020-faq-knowledge-base/index.md) · code in `src/pages/faq
 ### 11. SEO foundation
 The sitewide plumbing that lets search engines and chat previews understand the site: per page title and description, canonical URLs, a sitemap, robots rules, social preview cards, and organisation structured data.
 **Done when:** every page has a unique title and description; a sitemap and a robots file are served; sharing any URL shows a correct preview card; the structured data validates; headings run in a sensible order on every page.
-spec [0023](../specs/0023-seo-foundation/index.md)
+spec [0023](../specs/0023-seo-foundation/index.md) · code in [src/lib/seo.ts](../../src/lib/seo.ts), [src/layouts/SeoHead.astro](../../src/layouts/SeoHead.astro), and [src/build/](../../src/build/) (robots: `src/pages/robots.txt.ts`, share cards: `shareImageUrl` in `src/lib/sanity-image.ts`, config: `trailingSlash`, `build.format`, and `seoIntegration` in `astro.config.mjs`)
 - [x] Design it (spec): `/architect SEO foundation`
 - [ ] Build it: `/develop SEO foundation`
   - [ ] One address and a head on every page: no trailing slash, canonicals, share tags with the default photo, `robots.txt`, the sitemap, the `www` redirect, then Search Console and Bing (AC-1 to AC-3, AC-5, AC-9 to AC-11, AC-15 to AC-17)
   - [ ] Each card looks like its page: `shareImageUrl` and each page's own photo, tested in Facebook, LinkedIn, and Zalo (AC-5, AC-6)
-  - [ ] The company's facts for machines: the address split, `legalName`, international phone links, the Organization and WebSite graph, breadcrumbs on project details (AC-7, AC-8, AC-14)
+  - [x] The company's facts for machines: the address split, `legalName`, international phone links, the Organization and WebSite graph, breadcrumbs on project details (AC-7, AC-8, AC-14)
   - [ ] Guard it: the build check fails on a missing or duplicate tag and on heading jumps, and warns on length (AC-4, AC-11 to AC-13, AC-17)
 - [ ] Verify it: `/check verify SEO foundation`
 
