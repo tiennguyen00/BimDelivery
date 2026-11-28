@@ -33,6 +33,7 @@ const RESERVED_PATHS: readonly string[] = [
   'project',
   'contact-us',
   'faq',
+  'blog',
   'privacy',
   'api',
   '404',
@@ -55,8 +56,11 @@ export type Navigation = Readonly<{
   items: readonly NavItem[];
   cta?: Link;
   ui: NavUi;
-  /** Footer only links. Normalised to an empty list when the field is absent. */
-  legal: readonly Link[];
+  /**
+   * Footer only links, the blog's among them (spec 0021). Normalised to an
+   * empty list when the field is absent.
+   */
+  footerLinks: readonly Link[];
 }>;
 
 /** Site wide settings: the logo, the contact details, the social links, the footer copy. */
@@ -102,6 +106,15 @@ export type ProjectPage = Readonly<Entry<'projectPage'>['data']>;
 export type FaqPage = Readonly<Entry<'faqPage'>['data']>;
 
 export type FaqQuestion = FaqPage['questions'][number];
+
+/** The blog's own words (spec 0021): its head, heading, labels, and band. */
+export type BlogPage = Readonly<Entry<'blogPage'>['data']>;
+
+/** One blog post, read from Sanity at build (spec 0021). */
+export type Post = Readonly<Entry<'posts'>['data']> & Readonly<{ id: string }>;
+
+/** A post's body: Portable Text blocks and images, as Sanity keeps them. */
+export type PostBody = Post['body'];
 
 // Pure checks and transforms
 
@@ -519,7 +532,7 @@ export const getNavigation = async (lang: Locale): Promise<Navigation> => {
     items: expandNavigation(fileOf(entry), entry.data.items, services),
     ...(entry.data.cta && { cta: entry.data.cta }),
     ui: entry.data.ui,
-    legal: entry.data.legal ?? [],
+    footerLinks: entry.data.footerLinks ?? [],
   };
 };
 
@@ -540,4 +553,37 @@ export const getProjects = async (
   return entries
     .toSorted(byOrderRank)
     .map((entry) => resolveProjectCategories(entry, services));
+};
+
+/** The blog's words in `lang`, `src/content/blogPage/<lang>/blog.yaml`. */
+export const getBlogPage = async (lang: Locale): Promise<BlogPage> =>
+  (await loadSingle('blogPage', lang, 'blog')).data;
+
+/**
+ * Newest first: `publishedAt` descending, then the Sanity `_id`, so two posts
+ * from one day always come in the same order (spec 0021). Dates are
+ * `YYYY-MM-DD`, so comparing the strings compares the days.
+ */
+const byNewest = (a: Entry<'posts'>, b: Entry<'posts'>): number => {
+  if (a.data.publishedAt !== b.data.publishedAt) {
+    return a.data.publishedAt < b.data.publishedAt ? 1 : -1;
+  }
+  return a.data.sanityId < b.data.sanityId
+    ? -1
+    : a.data.sanityId > b.data.sanityId
+      ? 1
+      : 0;
+};
+
+/**
+ * Every published post in `lang`, newest first. Empty when there are none.
+ * Read from Sanity at build (spec 0021); the loader has already caught a
+ * repeated slug.
+ */
+export const getPosts = async (lang: Locale): Promise<readonly Post[]> => {
+  const entries = inLang(lang, await loadChecked('posts'));
+  checkUnique('posts', lang, 'slug', entries, (entry) => entry.data.slug);
+  return entries
+    .toSorted(byNewest)
+    .map((entry) => ({ ...entry.data, id: entry.id }));
 };

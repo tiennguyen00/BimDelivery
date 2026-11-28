@@ -1,6 +1,7 @@
 /**
- * The Sanity Studio where the client's team edits the site (spec 0019).
- * Projects first; every other page moves here later, one at a time.
+ * The Sanity Studio where the client's team edits the site (spec 0019):
+ * projects, and the SEO team's blog posts (spec 0021). Every other page
+ * moves here later, one at a time.
  */
 import { defineConfig } from 'sanity';
 import { media } from 'sanity-plugin-media';
@@ -12,6 +13,9 @@ import { structure } from './structure';
 
 /** Types editors never create or open by hand. */
 const HIDDEN_TYPES: readonly string[] = ['previewRequest'];
+
+/** Types with a page of their own on the site, so "Preview on site". */
+const PREVIEW_TYPES: readonly string[] = ['project', 'post'];
 
 export default defineConfig({
   name: 'default',
@@ -33,7 +37,7 @@ export default defineConfig({
   },
   document: {
     actions: (actions, context) =>
-      context.schemaType === 'project'
+      PREVIEW_TYPES.includes(context.schemaType)
         ? [...actions, PreviewOnSiteAction]
         : actions,
     newDocumentOptions: (options) =>

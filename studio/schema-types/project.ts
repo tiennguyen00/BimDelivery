@@ -2,12 +2,7 @@ import {
   orderRankField,
   orderRankOrdering,
 } from '@sanity/orderable-document-list';
-import {
-  defineArrayMember,
-  defineField,
-  defineType,
-  type SlugValidationContext,
-} from 'sanity';
+import { defineArrayMember, defineField, defineType } from 'sanity';
 import { LOCALES } from '../../src/i18n/locales';
 import {
   LOD_LEVELS,
@@ -17,28 +12,10 @@ import {
   YEAR_MAX,
   YEAR_MIN,
 } from '../../src/lib/project-fields';
-import { API_VERSION } from '../project';
 import { PHOTO_NOTICE } from './photo';
+import { uniqueInLanguage } from './unique-slug';
 
 const whole = 'A whole number.';
-
-/**
- * A slug is unique within its language (spec 0019): two languages may share
- * one, since each language gets its own `/project/<slug>` pages. The draft
- * and the published copy of this same project do not count as a clash.
- */
-const isUniqueInLanguage = async (
-  slug: string,
-  context: SlugValidationContext,
-): Promise<boolean> => {
-  const { document, getClient } = context;
-  const id = (document?._id ?? '').replace(/^drafts\./, '');
-  const count = await getClient({ apiVersion: API_VERSION }).fetch<number>(
-    'count(*[_type == "project" && slug.current == $slug && lang == $lang && !(_id in [$id, $draft])])',
-    { slug, lang: document?.lang ?? '', id, draft: `drafts.${id}` },
-  );
-  return count === 0;
-};
 
 /**
  * One project and its detail page, `/project/<slug>`. Every rule here is one
@@ -84,7 +61,11 @@ export const project = defineType({
       group: 'tile',
       description:
         'The page lives at /project/<this>. Changing it later breaks the old address.',
-      options: { source: 'title', maxLength: 96, isUnique: isUniqueInLanguage },
+      options: {
+        source: 'title',
+        maxLength: 96,
+        isUnique: uniqueInLanguage('project'),
+      },
       validation: (rule) =>
         rule
           .required()

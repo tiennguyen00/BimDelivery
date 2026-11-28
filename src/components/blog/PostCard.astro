@@ -1,0 +1,60 @@
+---
+/**
+ * One post on the blog list (spec 0021, AC-8): the cover, the published
+ * date, the title as an `h2`, and the excerpt, on a `panel` card like `Card`.
+ *
+ * The whole card is clickable through one link, the title's, whose `::after`
+ * is stretched over the card, so a screen reader names the link by the title
+ * alone (AC-20). Hover underlines the title and lifts the border from `line`
+ * to `ink-muted`; keyboard focus draws one `accent` ring round the card
+ * (`link-focus`), exactly as `Card` does. The date is `ink-muted` (5.45:1 on
+ * panel), the title `ink-strong` (10.35:1), the excerpt `ink-muted`.
+ *
+ * The cover loads lazily, except on the first card of page 1, the list's
+ * largest paint, which loads eagerly at a high fetch priority (AC-13).
+ */
+import Photo from '../ui/Photo.astro';
+import { formatPostDate, postHref } from '../../lib/blog';
+import type { Post } from '../../lib/content';
+
+interface Props {
+  post: Pick<
+    Post,
+    'slug' | 'title' | 'excerpt' | 'cover' | 'publishedAt' | 'lang'
+  >;
+  /** The first card on page 1. */
+  priority?: boolean;
+}
+
+const { post, priority = false } = Astro.props;
+
+/** One column on a phone, two on a tablet, three from `lg`. */
+const imageSizes = '(min-width: 64rem) 33vw, (min-width: 48rem) 50vw, 100vw';
+---
+
+<article class="group relative flex h-full flex-col overflow-hidden rounded-ui border border-line bg-panel transition-colors duration-150 hover:border-ink-muted link-focus:outline-2 link-focus:outline-offset-2 link-focus:outline-accent">
+  <Photo
+    photo={post.cover}
+    widths={[400, 600, 800]}
+    sizes={imageSizes}
+    loading={priority ? 'eager' : 'lazy'}
+    fetchpriority={priority ? 'high' : undefined}
+    class="aspect-3/2 w-full object-cover"
+  />
+  <div class="flex flex-1 flex-col gap-2 p-6">
+    <p class="text-small text-ink-muted">
+      <time datetime={post.publishedAt}>
+        {formatPostDate(post.publishedAt, post.lang)}
+      </time>
+    </p>
+    <h2 class="text-h3 font-semibold text-balance text-ink-strong">
+      <a
+        href={postHref(post.slug)}
+        class="after:absolute after:inset-0 focus-visible:outline-none group-hover:underline"
+      >
+        {post.title}
+      </a>
+    </h2>
+    <p class="text-ink-muted">{post.excerpt}</p>
+  </div>
+</article>

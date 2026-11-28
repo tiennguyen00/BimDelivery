@@ -1,0 +1,38 @@
+---
+/**
+ * A post's body (spec 0021, AC-11): its Portable Text, rendered by
+ * `astro-portabletext` through one small component per element. The map is
+ * the whole of what a body can hold: paragraphs, `h2` and `h3`, bullet and
+ * numbered lists two levels deep, bold, italic, links, and images. There is
+ * no raw HTML block, so an editor cannot inject markup; text is escaped.
+ *
+ * The column is `max-w-prose` (65ch), about 65 to 75 characters a line in
+ * EB Garamond at the body size.
+ */
+import { PortableText } from 'astro-portabletext';
+import PostBlock from './body/PostBlock.astro';
+import PostImage from './body/PostImage.astro';
+import PostLink from './body/PostLink.astro';
+import PostList from './body/PostList.astro';
+import PostListItem from './body/PostListItem.astro';
+import type { PostBody as Body } from '../../lib/content';
+
+interface Props {
+  body: Body;
+  class?: string;
+}
+
+const { body, class: className } = Astro.props;
+
+const components = {
+  type: { bodyImage: PostImage },
+  block: { normal: PostBlock, h2: PostBlock, h3: PostBlock },
+  list: { bullet: PostList, number: PostList },
+  listItem: { bullet: PostListItem, number: PostListItem },
+  mark: { link: PostLink },
+};
+---
+
+<div class:list={['max-w-prose', className]}>
+  <PortableText value={[...body]} components={components} />
+</div>

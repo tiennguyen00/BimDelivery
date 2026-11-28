@@ -106,6 +106,14 @@ export const breadcrumbList = (crumbs: readonly Crumb[], site: URL) => ({
 });
 
 /**
+ * The company's fixed `@id`, on every page in the site graph, so other
+ * structured data (a blog post's `author` and `publisher`, spec 0021)
+ * points at it instead of repeating the company.
+ */
+export const organizationIdOf = (site: URL): string =>
+  new URL('/#organization', site).href;
+
+/**
  * The company's facts for machines (AC-7, AC-8): one `@graph` holding the
  * `Organization`, the `WebSite` it publishes, and the page's breadcrumbs
  * when it has any. Both `@id`s are fixed addresses on `site`, so other
@@ -124,7 +132,7 @@ export const siteGraph = ({
   breadcrumbs?: readonly Crumb[];
 }>) => {
   const home = new URL('/', site).href;
-  const organizationId = new URL('/#organization', site).href;
+  const organizationId = organizationIdOf(site);
   const { contact } = settings;
   const sameAs = sameAsLinks(settings.social);
   const organization = {

@@ -20,7 +20,7 @@ on:
   workflow_dispatch:
     inputs:
       lenient:
-        description: Leave out an invalid published project (with a warning) instead of failing
+        description: Leave out an invalid published project or blog post (with a warning) instead of failing
         type: boolean
         default: false
 

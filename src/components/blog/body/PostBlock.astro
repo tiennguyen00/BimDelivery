@@ -1,0 +1,31 @@
+---
+/**
+ * One text block of a post's body (spec 0021): a paragraph, an `h2`, or an
+ * `h3`. The body allows no other style; Zod and the Studio refuse the rest.
+ *
+ * Inside the reading column the headings step down one size from the page's
+ * own: a body `h2` is `text-h3` and a body `h3` is the `lead` size in EB
+ * Garamond, bold, since Playfair is never set below about 20px. Both are
+ * `heading` or `ink-strong` on canvas (15.83:1). Paragraphs are the body
+ * size in `ink` (11.66:1), as everywhere.
+ */
+import type { BlockProps } from 'astro-portabletext/types';
+
+type Props = BlockProps;
+
+const { node } = Astro.props;
+---
+
+{node.style === 'h2' ? (
+  <h2 class="mt-12 text-h3 font-bold text-balance text-heading first:mt-0">
+    <slot />
+  </h2>
+) : node.style === 'h3' ? (
+  <h3 class="mt-8 font-body text-lead font-semibold text-balance text-ink-strong first:mt-0">
+    <slot />
+  </h3>
+) : (
+  <p class="mt-6 first:mt-0">
+    <slot />
+  </p>
+)}

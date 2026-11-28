@@ -3,16 +3,29 @@ import { useState } from 'react';
 import { useClient, type DocumentActionComponent } from 'sanity';
 import { API_VERSION, DEV_LINK } from '../project';
 
-/** Where the editor looks: the project's page on the dev link, else `/project`. */
-const previewAddress = (slug: string | undefined): string =>
-  slug ? `${DEV_LINK}/project/${slug}` : `${DEV_LINK}/project`;
+/** The list page each previewable type's pages sit under on the site. */
+const LIST_PATHS: Readonly<Record<string, string>> = {
+  project: '/project',
+  post: '/blog',
+};
 
 /**
- * "Preview on site" on a project (spec 0019, AC-5). It rewrites the hidden,
- * published `previewRequest` document, whose change the `site-build`
- * webhook turns into a preview build of the dev link with every current
- * draft. Then it tells the editor where to look and how long to wait.
- * Production is untouched, and a newer request cancels a running one.
+ * Where the editor looks: the document's page on the dev link, else its
+ * list (`/project`, `/blog`) while it has no slug yet.
+ */
+const previewAddress = (type: string, slug: string | undefined): string => {
+  const list = `${DEV_LINK}${LIST_PATHS[type] ?? ''}`;
+  return slug ? `${list}/${slug}` : list;
+};
+
+/**
+ * "Preview on site" on a project (spec 0019, AC-5) or a blog post (spec
+ * 0021, AC-6). It rewrites the hidden, published `previewRequest` document,
+ * whose change the `site-build` webhook turns into a preview build of the
+ * dev link with every current draft. Then it tells the editor where to look
+ * and how long to wait, and that a draft breaking the Studio's rules is left
+ * out (its published version shows instead, if it has one). Production is
+ * untouched, and a newer request cancels a running one.
  */
 export const PreviewOnSiteAction: DocumentActionComponent = (props) => {
   const client = useClient({ apiVersion: API_VERSION });
@@ -21,7 +34,7 @@ export const PreviewOnSiteAction: DocumentActionComponent = (props) => {
 
   const document = props.draft ?? props.published;
   const slug = (document?.slug as { current?: string } | undefined)?.current;
-  const address = previewAddress(slug);
+  const address = previewAddress(props.type, slug);
 
   return {
     label: busy ? 'Starting preview…' : 'Preview on site',
@@ -40,9 +53,13 @@ export const PreviewOnSiteAction: DocumentActionComponent = (props) => {
           status: 'success',
           title: 'Preview started, ready in about 3 minutes',
           description: (
-            <a href={address} target="_blank" rel="noreferrer">
-              {address}
-            </a>
+            <>
+              <a href={address} target="_blank" rel="noreferrer">
+                {address}
+              </a>
+              <br />A draft that breaks the Studio&apos;s rules will not appear;
+              its published version shows instead, if it has one.
+            </>
           ),
           duration: 30000,
           closable: true,

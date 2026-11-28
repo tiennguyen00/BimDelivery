@@ -1,0 +1,50 @@
+---
+/**
+ * The blog list's later pages, `/blog/page/2` and on (spec 0021, AC-9): the
+ * next 12 posts each. Page 1 lives only at `/blog`, so `/blog/page/1` is
+ * never built, and with 12 posts or fewer this route builds nothing. Each
+ * page's title and description carry its number (`listHead`, spec 0024), so
+ * no two list pages share either.
+ *
+ * As on the other dynamic routes, `getStaticPaths` reads the default
+ * locale, which is the whole route table today.
+ */
+import type { GetStaticPaths } from 'astro';
+import PageLayout from '../../../layouts/PageLayout.astro';
+import BlogIndex from '../../../components/blog/BlogIndex.astro';
+import CtaBand from '../../../components/ui/CtaBand.astro';
+import { DEFAULT_LOCALE } from '../../../i18n/locales';
+import { blogPages, listHead, type ListPage } from '../../../lib/blog';
+import { getBlogPage, getPosts, type Post } from '../../../lib/content';
+
+export const getStaticPaths = (async () => {
+  const posts = await getPosts(DEFAULT_LOCALE);
+  return blogPages(posts)
+    .filter((page) => page.page > 1)
+    .map((page) => ({ params: { page: String(page.page) }, props: { page } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  page: ListPage<Post>;
+}
+
+const { page } = Astro.props;
+const blogPage = await getBlogPage(DEFAULT_LOCALE);
+---
+
+<PageLayout head={listHead(blogPage, page)}>
+  <link slot="head" rel="preconnect" href="https://cdn.sanity.io" />
+
+  <BlogIndex copy={blogPage} page={page} headingId="blog-heading" />
+
+  <CtaBand
+    heading={blogPage.cta.heading}
+    headingId="blog-cta-heading"
+    text={blogPage.cta.text}
+    button={blogPage.cta.button}
+  />
+</PageLayout>
+
+<script>
+  import '../../../scripts/reveal';
+</script>

@@ -1,0 +1,47 @@
+---
+/**
+ * The blog, `/blog` (spec 0021): page 1 of the post list, newest first, or
+ * the empty message when nothing is published, then the accent closing band.
+ * Every word comes from the `blogPage` entry and the posts from Sanity, so a
+ * new post needs no edit here. Later pages are `blog/page/[page].astro`; a
+ * post is `blog/[slug].astro`.
+ *
+ * The posts come from Sanity's image CDN, so the page opens that connection
+ * early.
+ */
+import PageLayout from '../../layouts/PageLayout.astro';
+import BlogIndex from '../../components/blog/BlogIndex.astro';
+import CtaBand from '../../components/ui/CtaBand.astro';
+import { DEFAULT_LOCALE } from '../../i18n/locales';
+import { blogPages, listHead } from '../../lib/blog';
+import { getBlogPage, getPosts } from '../../lib/content';
+
+const [blogPage, posts] = await Promise.all([
+  getBlogPage(DEFAULT_LOCALE),
+  getPosts(DEFAULT_LOCALE),
+]);
+
+const first = blogPages(posts)[0];
+if (first === undefined) {
+  throw new Error('[blog] blogPages gave no first page; it always gives one');
+}
+---
+
+<PageLayout head={listHead(blogPage, first)}>
+  <link slot="head" rel="preconnect" href="https://cdn.sanity.io" />
+
+  <BlogIndex copy={blogPage} page={first} headingId="blog-heading" />
+
+  <CtaBand
+    heading={blogPage.cta.heading}
+    headingId="blog-cta-heading"
+    text={blogPage.cta.text}
+    button={blogPage.cta.button}
+  />
+</PageLayout>
+
+{/* The cards rise with the scroll reveal's stagger; the heading block plays
+    the CSS `entrance`. Under reduced motion nothing moves. */}
+<script>
+  import '../../scripts/reveal';
+</script>

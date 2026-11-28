@@ -1,9 +1,9 @@
 /**
- * Reading Sanity at build (spec 0019): the client, the one projects query,
- * and the pure mapping from a Sanity document to the shape the `projects`
- * collection's Zod schema checks. The loader in `src/content.config.ts`
- * wires them together; nothing here runs at render, so none of it reaches
- * workerd.
+ * Reading Sanity at build (spec 0019): the client, the projects and posts
+ * queries (spec 0021), and the pure mappings from a Sanity document to the
+ * shape each collection's Zod schema checks. The shared loader
+ * (`src/lib/sanity-loader.ts`) wires them together; nothing here runs at
+ * render, so none of it reaches workerd.
  *
  * The mapping never throws on a missing or odd field. It builds a new object
  * and leaves the judging to Zod, so every problem is reported by name, the
@@ -35,16 +35,17 @@ export type ClientResult =
 /**
  * A client for one perspective. Never the CDN: a build a webhook started must
  * not read a cached answer from before the change. Drafts need the token.
+ * `collection` only names the collection in the message.
  */
 export const sanityClient = (
   config: SanityBuildConfig,
   perspective: SanityPerspective,
+  collection: string,
 ): ClientResult => {
   if (perspective === 'drafts' && !config.token) {
     return {
       ok: false,
-      reason:
-        '[content] projects: SANITY_PERSPECTIVE is "drafts" but SANITY_READ_TOKEN is not set. Drafts can only be read with a Viewer token.',
+      reason: `[content] ${collection}: SANITY_PERSPECTIVE is "drafts" but SANITY_READ_TOKEN is not set. Drafts can only be read with a Viewer token.`,
     };
   }
   return {
@@ -90,6 +91,35 @@ export const PROJECTS_QUERY = `*[_type == "project"]{
   rooms[]{ name, category, workload, "photos": photos[]{ ${PHOTO} } }
 }`;
 
+/**
+ * Every blog post (spec 0021), with exactly the fields the site uses. The
+ * body keeps each item's `_type` and `_key`, which `astro-portabletext`
+ * renders by; a body image is the image itself, so its photo is `@`.
+ */
+export const POSTS_QUERY = `*[_type == "post"]{
+  _id,
+  lang,
+  "slug": slug.current,
+  title,
+  excerpt,
+  publishedAt,
+  updatedAt,
+  seo{ title, description },
+  "cover": cover{ ${PHOTO} },
+  body[]{
+    _type,
+    _key,
+    _type == "block" => {
+      style,
+      listItem,
+      level,
+      markDefs[]{ _type, _key, href, nofollow },
+      children[]{ _type, _key, text, marks }
+    },
+    _type == "bodyImage" => { caption, "photo": @{ ${PHOTO} } }
+  }
+}`;
+
 type Raw = Readonly<Record<string, unknown>>;
 
 const isRecord = (value: unknown): value is Raw =>
@@ -102,6 +132,21 @@ const compact = (fields: Raw): Raw =>
       ([, value]) => value !== null && value !== undefined,
     ),
   );
+
+/**
+ * A new copy of a value without the fields GROQ returned as `null`, at every
+ * depth: a body's blocks, their mark definitions, and their spans.
+ */
+const compactDeep = (value: unknown): unknown => {
+  if (Array.isArray(value)) return value.map(compactDeep);
+  if (!isRecord(value)) return value;
+  return Object.fromEntries(
+    Object.entries(compact(value)).map(([key, field]) => [
+      key,
+      compactDeep(field),
+    ]),
+  );
+};
 
 /** `undefined` for an object left with no fields, so an emptied group reads as absent. */
 const orAbsent = (fields: Raw): Raw | undefined =>
@@ -185,6 +230,39 @@ const toRoom = (raw: unknown): unknown =>
 /** Absent rather than empty: an emptied list in the Studio means "no software". */
 const nonEmpty = (raw: unknown): unknown =>
   Array.isArray(raw) && raw.length === 0 ? undefined : raw;
+
+/**
+ * One body item, a new object: a block as GROQ gave it without its `null`s,
+ * a body image with its photo turned like every other (`source: 'sanity'`).
+ * Anything else passes through for Zod to name.
+ */
+const toBodyItem = (raw: unknown): unknown => {
+  if (!isRecord(raw)) return raw;
+  const item = compactDeep(raw) as Raw;
+  return item._type === 'bodyImage'
+    ? compact({ ...item, photo: toPhoto(raw.photo) })
+    : item;
+};
+
+/**
+ * One Sanity document as the `posts` collection's data (spec 0021), a new
+ * object. The body stays Portable Text, every `_type` and `_key` kept.
+ */
+export const toPostData = (doc: unknown): Raw => {
+  if (!isRecord(doc)) return {};
+  return compact({
+    sanityId: publishedId(doc._id),
+    lang: doc.lang,
+    slug: doc.slug,
+    title: doc.title,
+    excerpt: doc.excerpt,
+    publishedAt: doc.publishedAt,
+    updatedAt: doc.updatedAt,
+    seo: isRecord(doc.seo) ? orAbsent(compact(doc.seo)) : undefined,
+    cover: toPhoto(doc.cover),
+    body: Array.isArray(doc.body) ? doc.body.map(toBodyItem) : doc.body,
+  });
+};
 
 /**
  * One Sanity document as the `projects` collection's data, a new object.

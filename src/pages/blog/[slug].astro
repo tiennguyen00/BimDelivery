@@ -1,0 +1,85 @@
+---
+/**
+ * Every blog post, from one route (spec 0021, AC-11): the header (back link,
+ * title, dates, cover), the body, then the accent closing band. Every word
+ * is the post's own or the `blogPage` entry's, so a post needs no code edit
+ * to exist.
+ *
+ * Its head (spec 0023's API, through `postHead`): the post's search words,
+ * its cover as the share card, `article` with its dates, and Home, Blog, the
+ * post as breadcrumbs. Its `BlogPosting` JSON-LD goes in the `head` slot,
+ * beside the site graph whose Organization it names as author.
+ *
+ * As on the other dynamic routes, `getStaticPaths` reads the default
+ * locale, which is the whole route table today.
+ */
+import type { GetStaticPaths } from 'astro';
+import PageLayout from '../../layouts/PageLayout.astro';
+import PostBody from '../../components/blog/PostBody.astro';
+import PostHeader from '../../components/blog/PostHeader.astro';
+import CtaBand from '../../components/ui/CtaBand.astro';
+import Section from '../../components/ui/Section.astro';
+import { DEFAULT_LOCALE } from '../../i18n/locales';
+import { postBreadcrumbs, postHead, postJsonLd } from '../../lib/blog';
+import {
+  getBlogPage,
+  getNavigation,
+  getPosts,
+  getSettings,
+  type Post,
+} from '../../lib/content';
+import { jsonLdScript } from '../../lib/faq';
+
+export const getStaticPaths = (async () => {
+  const posts = await getPosts(DEFAULT_LOCALE);
+  return posts.map((post) => ({
+    params: { slug: post.slug },
+    props: { post },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+
+const site = Astro.site;
+if (site === undefined) {
+  throw new Error('[blog] `site` is not set in astro.config.mjs');
+}
+
+const [blogPage, settings, navigation] = await Promise.all([
+  getBlogPage(post.lang),
+  getSettings(post.lang),
+  getNavigation(post.lang),
+]);
+
+const head = postHead(
+  post,
+  settings.siteName,
+  postBreadcrumbs(navigation, post),
+);
+const postSchema = jsonLdScript(postJsonLd(post, settings.siteName, site));
+---
+
+<PageLayout head={head}>
+  <Fragment slot="head">
+    <link rel="preconnect" href="https://cdn.sanity.io" />
+    <script is:inline type="application/ld+json" set:html={postSchema}></script>
+  </Fragment>
+
+  <Section tone="canvas" width="narrow" labelledBy="post-heading">
+    <article>
+      <PostHeader post={post} labels={blogPage.post} headingId="post-heading" />
+      <PostBody body={post.body} class="mt-12" />
+    </article>
+  </Section>
+
+  <CtaBand
+    heading={blogPage.cta.heading}
+    headingId="post-cta-heading"
+    text={blogPage.cta.text}
+    button={blogPage.cta.button}
+  />
+</PageLayout>

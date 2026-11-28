@@ -1,0 +1,32 @@
+---
+/**
+ * A photo in a post's body (spec 0021, AC-11, AC-13): a `<figure>` drawn by
+ * `Photo.astro` from Sanity's image CDN (the editor's crop, the focal point,
+ * a `srcset`), lazily, at the reading column's width, with its caption under
+ * it when the editor wrote one (`ink-muted`, 8.33:1 on canvas).
+ */
+import Photo from '../../ui/Photo.astro';
+import type { PostBody } from '../../../lib/content';
+
+type BodyImage = Extract<PostBody[number], { _type: 'bodyImage' }>;
+
+interface Props {
+  node: BodyImage;
+}
+
+const { node } = Astro.props;
+---
+
+<figure class="my-10">
+  <Photo
+    photo={node.photo}
+    widths={[480, 720, 960, 1440]}
+    sizes="(min-width: 48rem) 45rem, 100vw"
+    class="h-auto w-full rounded-ui"
+  />
+  {node.caption && (
+    <figcaption class="mt-3 text-small text-ink-muted">
+      {node.caption}
+    </figcaption>
+  )}
+</figure>

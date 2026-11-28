@@ -1,0 +1,50 @@
+---
+/**
+ * The blog list's pages (spec 0021, AC-9, AC-20): a labelled nav with a link
+ * to the newer and the older page and, between them, "Page 2 of 3", the
+ * current page, which is not a link and carries `aria-current="page"`. The
+ * route draws it only when the list has two or more pages.
+ *
+ * The links are secondary buttons (`accent` border and label, 7.71:1 on
+ * canvas), the status `ink-muted` (8.33:1). No `rel="prev"` or `rel="next"`.
+ */
+import Icon from '../ui/Icon.astro';
+import { buttonClass } from '../ui/styles';
+import { fill } from '../../lib/blog';
+import type { BlogPage } from '../../lib/content';
+
+interface Props {
+  labels: BlogPage['pagination'];
+  page: number;
+  total: number;
+  prevHref?: string;
+  nextHref?: string;
+}
+
+const { labels, page, total, prevHref, nextHref } = Astro.props;
+---
+
+<nav
+  aria-label={labels.navLabel}
+  class="mt-12 grid grid-cols-1 items-center justify-items-center gap-4 md:grid-cols-3"
+>
+  <div class="md:justify-self-start">
+    {prevHref && (
+      <a href={prevHref} class={buttonClass('secondary')}>
+        <Icon name="arrow-left" size={18} />
+        {labels.previous}
+      </a>
+    )}
+  </div>
+  <p aria-current="page" class="text-ink-muted">
+    {fill(labels.status, { page, total })}
+  </p>
+  <div class="md:justify-self-end">
+    {nextHref && (
+      <a href={nextHref} class={buttonClass('secondary')}>
+        {labels.next}
+        <Icon name="arrow-right" size={18} />
+      </a>
+    )}
+  </div>
+</nav>

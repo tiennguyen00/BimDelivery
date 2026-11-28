@@ -1,11 +1,13 @@
 /**
- * The content model (spec 0002): eleven collections, one per kind of content,
- * each entry in a language folder, `src/content/<collection>/<lang>/<file>`.
- * The FAQ's one, `faqPage`, came with spec 0020.
+ * The content model (spec 0002): thirteen collections, one per kind of
+ * content, each entry in a language folder,
+ * `src/content/<collection>/<lang>/<file>`. The FAQ's one, `faqPage`, came
+ * with spec 0020, and the blog's words, `blogPage`, with spec 0021.
  *
- * One exception (spec 0019): `projects` is read from Sanity at build, by the
- * loader at the end of this file, and checked by the same kind of strict
- * schema. Its entry ids are still `<lang>/<slug>`.
+ * Two exceptions: `projects` (spec 0019) and `posts` (spec 0021) are read
+ * from Sanity at build, by the shared loader (`src/lib/sanity-loader.ts`),
+ * and checked by the same kind of strict schema. Their entry ids are still
+ * `<lang>/<slug>`.
  *
  * This file checks one entry at a time: required fields, types, lengths,
  * local image files that exist, photo links on the one allowed host. Rules that need to see several entries at once
@@ -42,15 +44,27 @@ import {
   YEAR_MIN,
 } from './lib/project-fields';
 import {
+  BODY_LISTS,
+  BODY_STYLES,
+  CAPTION_MAX,
+  EXCERPT_MAX,
+  EXCERPT_MIN,
+  LINK_PATTERN,
+  POST_SLUG_MAX,
+  POST_TITLE_MAX,
+  RESERVED_POST_SLUGS,
+  bodyProblems,
+  isCalendarDate,
+} from './lib/post-fields';
+import {
+  POSTS_QUERY,
   PROJECTS_QUERY,
-  documentLabel,
-  entryIdOf,
   publishedId,
-  sanityClient,
+  toPostData,
   toProjectData,
   type SanityBuildConfig,
-  type SanityPerspective,
 } from './lib/sanity';
+import { sanityLoader } from './lib/sanity-loader';
 
 // Shared shapes
 
@@ -285,8 +299,12 @@ const navigation = defineCollection({
       /** The back to top link's name, which is also its text. */
       backToTop: text,
     }),
-    /** Footer only links, such as the privacy page feature 13 adds. */
-    legal: z.array(link).optional(),
+    /**
+     * Footer only links, in the footer's bottom row (spec 0021): the blog,
+     * later the privacy page feature 13 adds. The `/blog` link's label is
+     * also the name of a post's middle breadcrumb (spec 0024).
+     */
+    footerLinks: z.array(link).optional(),
   }),
 });
 
@@ -905,6 +923,49 @@ const faqPage = defineCollection({
     }),
 });
 
+/**
+ * A line `fill` completes (spec 0021), refused without each of its
+ * placeholders, so a typo never ships a literal `{page}`.
+ */
+const templateText = (...names: readonly string[]) =>
+  text.refine((line) => names.every((name) => line.includes(`{${name}}`)), {
+    error: (issue) =>
+      `must contain ${names.map((name) => `\`{${name}}\``).join(' and ')}: "${String(issue.input)}"`,
+  });
+
+// The blog's own words (spec 0021): the list's head and heading, the empty
+// state, the later pages' titles and descriptions (spec 0024), the
+// pagination, the labels around a post, and the closing band. Strict at
+// every level. The posts themselves come from Sanity (`posts`).
+const blogPage = defineCollection({
+  loader: load('blogPage', 'yaml'),
+  schema: z.strictObject({
+    lang,
+    /** `/blog`'s own; page 2 onward fill them into the two templates below. */
+    seo: z.strictObject(seo.shape),
+    /** The list's `h1`. */
+    heading: text,
+    intro: emphasisText,
+    /** Shown in place of the cards when no post is published. */
+    empty: text,
+    /** Page 2 onward's title, from `seo.title`, "{title}, page {page}". */
+    pageTitle: templateText('title', 'page'),
+    /** Page 2 onward's description, from `seo.description` (spec 0024). */
+    pageDescription: templateText('description', 'page'),
+    pagination: z.strictObject({
+      /** The nav's name for a screen reader, not shown. */
+      navLabel: text,
+      previous: text,
+      next: text,
+      /** "Page {page} of {total}". */
+      status: templateText('page', 'total'),
+    }),
+    /** The words around a post: "All posts", "Published", "Updated". */
+    post: z.strictObject({ backLink: text, published: text, updated: text }),
+    cta: callToAction,
+  }),
+});
+
 // Many entry collections
 
 /**
@@ -1103,147 +1164,33 @@ const slug = z
     'must be lowercase kebab case, for example `harbour-tower`',
   );
 
-const messageOf = (error: unknown): string =>
-  error instanceof Error ? error.message : String(error);
+/**
+ * How every Sanity collection is read at build (spec 0019): the perspective,
+ * strict or lenient, and the Viewer token for a preview. Read once here and
+ * handed to each collection's loader.
+ */
+const sanityConfig: SanityBuildConfig = {
+  projectId: SANITY_PROJECT_ID,
+  dataset: SANITY_DATASET,
+  perspective: SANITY_PERSPECTIVE,
+  token: SANITY_READ_TOKEN,
+  lenient: SANITY_LENIENT,
+};
 
 /**
- * Reads every project from Sanity, once per build (spec 0019).
- *
- * - One query, in the perspective the build asks for: `published` (no token)
- *   for production, `drafts` (the Viewer token) for a preview.
- * - Each document is mapped to a new object (`toProjectData`) and checked by
- *   the schema below. Every message names the project, `<lang>/<slug>` and
- *   its Sanity `_id`, then Zod's field.
- * - A failure, published and strict: the build stops, naming every invalid
- *   project. Published and lenient (a manual run): the project is left out
- *   with a warning. In a preview: the draft gives way to its published
- *   version when that passes, else it is left out, with a warning, so one
- *   unfinished draft never fails a preview.
- * - Two documents with one `<lang>/<slug>` are caught before either is
- *   stored: a strict build stops naming both ids; a lenient or preview build
- *   keeps the first by order and warns.
- * - The store is cleared first, so an unpublished or deleted project never
- *   lingers from an earlier build.
+ * Every project, read from Sanity once per build (spec 0019) through the
+ * shared loader (`src/lib/sanity-loader.ts`, which says what it does with a
+ * broken or repeated project). A repeated slug keeps the first in the
+ * Studio's order.
  */
-const sanityProjects = (): Loader => ({
-  name: 'sanity-projects',
-  load: async ({ store, parseData, logger, generateDigest }) => {
-    const config: SanityBuildConfig = {
-      projectId: SANITY_PROJECT_ID,
-      dataset: SANITY_DATASET,
-      perspective: SANITY_PERSPECTIVE,
-      token: SANITY_READ_TOKEN,
-      lenient: SANITY_LENIENT,
-    };
-    const preview = config.perspective === 'drafts';
-    const strict = !preview && !config.lenient;
-
-    const read = async (
-      perspective: SanityPerspective,
-    ): Promise<readonly Record<string, unknown>[]> => {
-      const result = sanityClient(config, perspective);
-      if (!result.ok) throw new Error(result.reason);
-      try {
-        return await result.client.fetch(PROJECTS_QUERY);
-      } catch (error) {
-        throw new Error(
-          `[content] projects: could not read Sanity project "${config.projectId}", dataset "${config.dataset}" (${perspective}): ${messageOf(error)}`,
-          { cause: error },
-        );
-      }
-    };
-
-    type Checked =
-      | Readonly<{
-          ok: true;
-          id: string;
-          order: string;
-          data: Record<string, unknown>;
-          label: string;
-        }>
-      | Readonly<{ ok: false; message: string }>;
-
-    const check = async (doc: Record<string, unknown>): Promise<Checked> => {
-      const label = documentLabel(doc);
-      try {
-        const data = await parseData({
-          id: entryIdOf(doc) ?? label,
-          data: toProjectData(doc),
-        });
-        return {
-          ok: true,
-          id: entryIdOf(doc) ?? '',
-          order: `${String(doc.orderRank)}\u0000${publishedId(doc._id)}`,
-          data,
-          label,
-        };
-      } catch (error) {
-        return {
-          ok: false,
-          message: `[content] projects: ${label} is invalid. ${messageOf(error)}`,
-        };
-      }
-    };
-
-    const [documents, published] = await Promise.all([
-      read(config.perspective),
-      preview ? read('published') : Promise.resolve([]),
-    ]);
-
-    const results = await Promise.all(
-      documents.map(async (doc): Promise<Checked> => {
-        const first = await check(doc);
-        if (first.ok || !preview) return first;
-        const fallback = published.find(
-          (candidate) => publishedId(candidate._id) === publishedId(doc._id),
-        );
-        const second =
-          fallback === undefined ? undefined : await check(fallback);
-        if (second?.ok) {
-          logger.warn(
-            `${first.message}\nThis preview shows its published version instead.`,
-          );
-          return second;
-        }
-        return {
-          ok: false,
-          message: `${first.message}\nLeft out of this preview: it has no valid published version.`,
-        };
-      }),
-    );
-
-    const failures = results.flatMap((result) =>
-      result.ok ? [] : [result.message],
-    );
-    if (strict && failures.length > 0) {
-      throw new Error(failures.join('\n\n'));
-    }
-    failures.forEach((message) => {
-      logger.warn(
-        preview ? message : `${message}\nLeft out of this lenient run.`,
-      );
-    });
-
-    const valid = results
-      .flatMap((result) => (result.ok ? [result] : []))
-      .toSorted((a, b) => (a.order < b.order ? -1 : a.order > b.order ? 1 : 0));
-    const kept = valid.filter((entry, index) => {
-      const earlier = valid
-        .slice(0, index)
-        .find((other) => other.id === entry.id);
-      if (earlier === undefined) return true;
-      const message = `[content] projects: ${earlier.label} and ${entry.label} share "${entry.id}". Each slug must be unique within a language.`;
-      if (strict) throw new Error(message);
-      logger.warn(`${message}\nKeeping the first, leaving out the second.`);
-      return false;
-    });
-
-    store.clear();
-    kept.forEach(({ id, data }) => {
-      store.set({ id, data, digest: generateDigest(data) });
-    });
-  },
-});
+const sanityProjects = (): Loader =>
+  sanityLoader({
+    collection: 'projects',
+    query: PROJECTS_QUERY,
+    toData: toProjectData,
+    orderKey: (doc) => `${String(doc.orderRank)}\u0000${publishedId(doc._id)}`,
+    config: sanityConfig,
+  });
 
 // Strict at every level (spec 0015), so an optional fact with a typo
 // fails the build by name instead of quietly vanishing from the facts panel.
@@ -1307,6 +1254,109 @@ const projects = defineCollection({
   }),
 });
 
+/** A plain date, `YYYY-MM-DD`, that is a real day. Never compared with today. */
+const isoDate = text.refine(isCalendarDate, {
+  error: (issue) =>
+    `must be a real date written YYYY-MM-DD: "${String(issue.input)}"`,
+});
+
+// A post's body (spec 0021): Portable Text, kept as it is all the way to the
+// page, so each item keeps the `_type` and `_key` `astro-portabletext`
+// renders by. The styles, lists, marks, and link forms are the Studio's.
+const bodySpan = z.strictObject({
+  _type: z.literal('span'),
+  _key: text,
+  text: z.string(),
+  marks: z.array(text).optional(),
+});
+
+const bodyLink = z.strictObject({
+  _type: z.literal('link'),
+  _key: text,
+  href: z
+    .string()
+    .regex(
+      LINK_PATTERN,
+      'must start with https://, http://, mailto:, or one / for a page on this site',
+    ),
+  nofollow: z.boolean().optional(),
+});
+
+const bodyBlock = z.strictObject({
+  _type: z.literal('block'),
+  _key: text,
+  style: z.enum(BODY_STYLES),
+  listItem: z.enum(BODY_LISTS).optional(),
+  /** How deep a list item sits; `bodyProblems` caps it. */
+  level: z.number().int().min(1).optional(),
+  markDefs: z.array(bodyLink).optional(),
+  children: z.array(bodySpan).min(1),
+});
+
+const bodyImage = z.strictObject({
+  _type: z.literal('bodyImage'),
+  _key: text,
+  photo: sanityPhoto,
+  caption: text.max(CAPTION_MAX).optional(),
+});
+
+/**
+ * Every blog post, read from Sanity once per build through the shared loader
+ * (spec 0021): a broken post fails a strict build naming it, `<lang>/<slug>`
+ * and its Sanity `_id`, then the field. A repeated slug keeps the older post.
+ * Each entry is one page at `/blog/<slug>`. The same rules are the Studio's
+ * validation (`src/lib/post-fields.ts`), so an editor cannot publish what
+ * this rejects.
+ */
+const posts = defineCollection({
+  loader: sanityLoader({
+    collection: 'posts',
+    query: POSTS_QUERY,
+    toData: toPostData,
+    orderKey: (doc) =>
+      `${String(doc.publishedAt)}\u0000${publishedId(doc._id)}`,
+    config: sanityConfig,
+  }),
+  schema: z
+    .strictObject({
+      /** The Sanity document's `_id`, for build messages and the list's tie break. */
+      sanityId: text,
+      lang,
+      /** The page's path, `/blog/<slug>`. Unique per language. */
+      slug: slug
+        .max(POST_SLUG_MAX)
+        .refine((value) => !RESERVED_POST_SLUGS.includes(value), {
+          error: (issue) =>
+            `"${String(issue.input)}" is reserved for the blog's own pages (${RESERVED_POST_SLUGS.join(', ')})`,
+        }),
+      title: text.max(POST_TITLE_MAX),
+      /** The card's text and the default description. */
+      excerpt: text.min(EXCERPT_MIN).max(EXCERPT_MAX),
+      cover: sanityPhoto,
+      publishedAt: isoDate,
+      /** Set by an editor for a real change, never from Sanity's own timestamps. */
+      updatedAt: isoDate.optional(),
+      /** Absent: the title and description are derived (`postHead`). */
+      seo: z.strictObject(seo.shape).optional(),
+      body: z
+        .array(z.discriminatedUnion('_type', [bodyBlock, bodyImage]))
+        .superRefine((body, ctx) => {
+          bodyProblems(body).forEach((message) => {
+            ctx.addIssue({ code: 'custom', message });
+          });
+        }),
+    })
+    .superRefine((post, ctx) => {
+      if (post.updatedAt !== undefined && post.updatedAt < post.publishedAt) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['updatedAt'],
+          message: `is before publishedAt (${post.publishedAt})`,
+        });
+      }
+    }),
+});
+
 export const collections = {
   settings,
   navigation,
@@ -1317,6 +1367,8 @@ export const collections = {
   projectPage,
   notFound,
   faqPage,
+  blogPage,
   services,
   projects,
+  posts,
 };

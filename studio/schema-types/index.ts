@@ -1,5 +1,8 @@
+import { bodyImage } from './body-image';
 import { introText } from './intro-text';
 import { photo } from './photo';
+import { post } from './post';
+import { postBody } from './post-body';
 import { previewRequest } from './preview-request';
 import { project } from './project';
 import { room } from './room';
@@ -11,5 +14,8 @@ export const schemaTypes = [
   photo,
   introText,
   seo,
+  post,
+  postBody,
+  bodyImage,
   previewRequest,
 ];

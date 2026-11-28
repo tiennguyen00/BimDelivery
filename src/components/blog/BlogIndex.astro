@@ -1,0 +1,65 @@
+---
+/**
+ * One page of the blog list (spec 0021), shared by `/blog` and
+ * `/blog/page/<n>`: the heading block, then the post cards, newest first,
+ * or the empty message when nothing is published, then the pagination nav
+ * when the list has two or more pages. The closing band follows in the
+ * route.
+ *
+ * The heading block plays the CSS `entrance` on load; the cards rise with
+ * the scroll reveal's stagger (`data-reveal-stagger`, `reveal.ts`, which the
+ * route imports). Under reduced motion nothing moves (AC-20). Cards are one
+ * column on a phone, two on a tablet, three from `lg` (AC-8).
+ */
+import Section from '../ui/Section.astro';
+import Emphasis from '../ui/Emphasis.astro';
+import Pagination from './Pagination.astro';
+import PostCard from './PostCard.astro';
+import type { ListPage } from '../../lib/blog';
+import type { BlogPage, Post } from '../../lib/content';
+
+interface Props {
+  copy: Pick<BlogPage, 'heading' | 'intro' | 'empty' | 'pagination'>;
+  page: ListPage<Post>;
+  /** The id on the `h1`, which the section is named by. */
+  headingId: string;
+}
+
+const { copy, page, headingId } = Astro.props;
+---
+
+<Section tone="canvas" labelledBy={headingId}>
+  <div class="max-w-narrow">
+    <h1 id={headingId} class="entrance text-balance" style="--entrance-step: 0">
+      {copy.heading}
+    </h1>
+    <p class="entrance mt-6 text-lead text-ink" style="--entrance-step: 1">
+      <Emphasis text={copy.intro} />
+    </p>
+  </div>
+
+  {page.posts.length === 0 ? (
+    <p class="mt-12 text-lead text-ink-muted">{copy.empty}</p>
+  ) : (
+    <ul
+      class="mt-12 grid list-none grid-cols-1 gap-6 p-0 md:grid-cols-2 lg:grid-cols-3"
+      data-reveal-stagger
+    >
+      {page.posts.map((post, index) => (
+        <li>
+          <PostCard post={post} priority={page.page === 1 && index === 0} />
+        </li>
+      ))}
+    </ul>
+  )}
+
+  {page.total > 1 && (
+    <Pagination
+      labels={copy.pagination}
+      page={page.page}
+      total={page.total}
+      prevHref={page.prevHref}
+      nextHref={page.nextHref}
+    />
+  )}
+</Section>

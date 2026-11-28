@@ -1,0 +1,77 @@
+---
+/**
+ * The top of a post page (spec 0021, AC-11), in this order: the link back to
+ * `/blog`, the title as the page's one `h1`, the published date and, when an
+ * editor set one, the updated date (each a `<time datetime="YYYY-MM-DD">`),
+ * then the cover photo.
+ *
+ * The back link and the dates are words, not decoration: the link is
+ * `accent` and underlined on hover (7.71:1 on canvas), the dates `ink-muted`
+ * (8.33:1). The block plays the CSS `entrance` on load, one 80ms step per
+ * part (AC-20); under reduced motion it is simply there.
+ *
+ * The cover is the page's largest paint, so it loads eagerly at a high fetch
+ * priority, at the reading column's width.
+ */
+import Icon from '../ui/Icon.astro';
+import Photo from '../ui/Photo.astro';
+import { BLOG_PATH, formatPostDate } from '../../lib/blog';
+import type { BlogPage, Post } from '../../lib/content';
+
+interface Props {
+  post: Pick<Post, 'title' | 'cover' | 'publishedAt' | 'updatedAt' | 'lang'>;
+  /** "All posts", "Published", "Updated". */
+  labels: BlogPage['post'];
+  /** The id on the `h1`, which the section is named by. */
+  headingId: string;
+}
+
+const { post, labels, headingId } = Astro.props;
+---
+
+<header>
+  <a
+    href={BLOG_PATH}
+    class="entrance inline-flex min-h-11 items-center gap-2 text-accent hover:underline"
+    style="--entrance-step: 0"
+  >
+    <Icon name="arrow-left" size={18} />
+    {labels.backLink}
+  </a>
+  <h1
+    id={headingId}
+    class="entrance mt-4 text-balance"
+    style="--entrance-step: 1"
+  >
+    {post.title}
+  </h1>
+  <p
+    class="entrance mt-4 flex flex-wrap gap-x-6 gap-y-1 text-small text-ink-muted"
+    style="--entrance-step: 2"
+  >
+    <span>
+      {labels.published}{' '}
+      <time datetime={post.publishedAt}>
+        {formatPostDate(post.publishedAt, post.lang)}
+      </time>
+    </span>
+    {post.updatedAt && (
+      <span>
+        {labels.updated}{' '}
+        <time datetime={post.updatedAt}>
+          {formatPostDate(post.updatedAt, post.lang)}
+        </time>
+      </span>
+    )}
+  </p>
+  <div class="entrance mt-10" style="--entrance-step: 3">
+    <Photo
+      photo={post.cover}
+      widths={[480, 720, 960, 1440]}
+      sizes="(min-width: 48rem) 45rem, 100vw"
+      loading="eager"
+      fetchpriority="high"
+      class="aspect-3/2 w-full rounded-ui object-cover"
+    />
+  </div>
+</header>

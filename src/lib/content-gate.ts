@@ -13,14 +13,16 @@
  * one call site rather than one per page.
  *
  * It exists to throw. Nothing reads the result, and that is not a mistake: the
- * value of the call is the checking it does on the way. One check here is
+ * value of the call is the checking it does on the way. Two checks here are
  * its own: the navigation must link to the two pages the project breadcrumbs
- * name (spec 0023).
+ * name (spec 0023), and its footer to the blog, which the post breadcrumbs
+ * name (spec 0024).
  *
  * When a real page takes a getter over, drop it from this list. When the list
  * is empty, delete the file.
  */
 import { LOCALES, type Locale } from '../i18n/locales';
+import { BLOG_PATH, footerLabel } from './blog';
 import { BREADCRUMB_PARENTS, navLabel } from './project-detail';
 import {
   getAboutPage,
@@ -52,9 +54,24 @@ const checkBreadcrumbLinks = async (lang: Locale): Promise<void> => {
   }
 };
 
+/**
+ * A post's middle breadcrumb is the footer link to `/blog` (spec 0024), so a
+ * navigation without it fails here, by language, rather than leaving every
+ * post without its trail.
+ */
+const checkBlogLink = async (lang: Locale): Promise<void> => {
+  const { footerLinks } = await getNavigation(lang);
+  if (footerLabel(footerLinks, BLOG_PATH) === undefined) {
+    throw new Error(
+      `[content] navigation/${lang}: no footer link to ${BLOG_PATH}; the blog posts' breadcrumbs take their middle name from it (spec 0024)`,
+    );
+  }
+};
+
 await Promise.all(
   LOCALES.flatMap((lang) => [
     checkBreadcrumbLinks(lang),
+    checkBlogLink(lang),
     getSettings(lang),
     getNavigation(lang),
     getStats(lang),

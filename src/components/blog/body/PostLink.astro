@@ -1,0 +1,25 @@
+---
+/**
+ * A link in a post's body (spec 0021, AC-12). It opens in the same tab, so
+ * it sets no `target` and needs no `noopener`. `rel="nofollow"` only when the
+ * editor ticked it; no `rel` otherwise. The address is already one of the
+ * four allowed forms (`LINK_PATTERN`), checked by the Studio and the build.
+ *
+ * `accent` and underlined at rest, so it never relies on colour alone
+ * (7.71:1 on canvas); the underline thickens on hover.
+ */
+import type { MarkProps } from 'astro-portabletext/types';
+
+type Props = MarkProps<{ href: string; nofollow?: boolean }>;
+
+const { node } = Astro.props;
+const { href, nofollow } = node.markDef;
+---
+
+<a
+  href={href}
+  rel={nofollow === true ? 'nofollow' : undefined}
+  class="text-accent underline decoration-1 underline-offset-4 hover:decoration-2"
+>
+  <slot />
+</a>

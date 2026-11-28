@@ -1,0 +1,33 @@
+---
+/**
+ * A bullet or numbered list in a post's body (spec 0021), at most two levels
+ * deep. A nested list sits inside its parent item, closer to it. Markers are
+ * `accent` (7.71:1 on canvas).
+ */
+import type { ListProps } from 'astro-portabletext/types';
+
+type Props = ListProps;
+
+const { node } = Astro.props;
+const nested = (node.level ?? 1) > 1;
+---
+
+{node.listItem === 'number' ? (
+  <ol
+    class:list={[
+      'list-decimal space-y-2 ps-6 marker:text-accent',
+      nested ? 'mt-2' : 'mt-6 first:mt-0',
+    ]}
+  >
+    <slot />
+  </ol>
+) : (
+  <ul
+    class:list={[
+      'list-disc space-y-2 ps-6 marker:text-accent',
+      nested ? 'mt-2' : 'mt-6 first:mt-0',
+    ]}
+  >
+    <slot />
+  </ul>
+)}

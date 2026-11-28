@@ -7,7 +7,8 @@
  * (2026-10-13), so the footer opens with a soft rule, not a hard edge.
  *
  * The site links are the header's job alone; the footer does not repeat them.
- * Legal links (the privacy page, feature 13) still sit in the bottom row.
+ * Footer only links (the blog, spec 0021; later the privacy page, feature
+ * 13) sit in the bottom row, from `navigation.footerLinks`.
  *
  * The copy is `heading`, and the marked phrases go through `Emphasis`, so a
  * `==accent==` phrase is `accent` and a `**bold**` one stays `heading`. Links
@@ -27,7 +28,8 @@ import { telHref } from '../../lib/contact';
 import { formatAddress } from '../../lib/seo';
 
 interface Props {
-  legal?: readonly Link[];
+  /** The bottom row's links, `navigation.footerLinks`. */
+  footerLinks?: readonly Link[];
   settings: Settings;
   /**
    * The nav item the footer stands for, by its href, read by `nav-spy.ts` on
@@ -36,7 +38,7 @@ interface Props {
   navSection?: string;
 }
 
-const { legal = [], settings, navSection } = Astro.props;
+const { footerLinks = [], settings, navSection } = Astro.props;
 const { contact, footer } = settings;
 
 /**
@@ -163,11 +165,12 @@ const contactIconClass = 'shrink-0 text-accent';
       <div class="mt-12 flex flex-col gap-2 border-t border-line pt-6 md:flex-row md:items-center md:justify-between">
         <p>{footer.copyright}</p>
         {
-          /* Feature 13's privacy page lands here as a content edit, with no code
-           change. Absent or empty, the row is just the copyright. */
-          legal.length > 0 && (
+          /* The blog's link today; feature 13's privacy page lands here as a
+           content edit, with no code change. Absent or empty, the row is just
+           the copyright. */
+          footerLinks.length > 0 && (
             <ul class="flex list-none flex-wrap gap-x-6 p-0">
-              {legal.map((link) => (
+              {footerLinks.map((link) => (
                 <li>
                   <a href={link.href} class="hover:text-accent">
                     {link.label}
