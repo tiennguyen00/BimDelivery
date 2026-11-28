@@ -242,12 +242,12 @@ Worth knowing: because you chose `//revit-modeling, /scan-to-bim, /bim-coordinat
 ### 20. SEO blog
 The SEO team writes, edits, and deletes posts in the Sanity Studio, and the site shows them at `/blog` (newest first, 12 per page) and `/blog/<slug>`, each with its own search title, description, share card, and `BlogPosting` structured data. Linked from the footer. Built after feature 11, whose canonical addresses, share cards, and sitemap it relies on. Enrolled 2026-11-26 (from spec 0021).
 **Done when:** the dataset is backed up before the SEO team is invited; an SEO editor with no GitHub account writes a post with headings, lists, links, and images, previews it, publishes it, and sees it live within minutes; a bad post never reaches the live site; and every blog page prerenders with structured data that validates.
-spec [0021](../specs/0021-blog-in-sanity/index.md), plus [0024](../specs/0024-blog-page-descriptions.md) (assumed decision, owes `/architect SEO blog`: the later list pages' descriptions and the Blog crumb's name)
+spec [0021](../specs/0021-blog-in-sanity/index.md), plus [0024](../specs/0024-blog-page-descriptions.md) (assumed decision, owes `/architect SEO blog`: the later list pages' descriptions and the Blog crumb's name) · code in [src/components/blog/](../../src/components/blog/) and [src/pages/blog/](../../src/pages/blog/) (helpers: `src/lib/blog.ts`, `src/lib/post-fields.ts`, loader: `src/lib/sanity-loader.ts`, Studio: `studio/schema-types/post.ts`, backup: `.github/workflows/backup.yml`)
 - [x] Design it (spec): `/architect SEO blog`
 - [ ] Build it: `/develop SEO blog` (after feature 11 is done)
   - [ ] Safety first: the nightly and after deploy backup of published documents (AC-1)
   - [ ] A post goes live: the Studio post type and its rules, the shared Sanity loader, the `posts` and `blogPage` collections, the list and post pages with the body renderer, the footer link, Preview on site, and the webhook (AC-3 to AC-8, AC-10 to AC-13, AC-17 to AC-19)
-  - [ ] What search engines read: head tags through feature 11, `BlogPosting` JSON-LD, the share crop, pagination, and the sitemap (AC-9, AC-10, AC-14 to AC-16)
+  - [x] What search engines read: head tags through feature 11, `BlogPosting` JSON-LD, the share crop, pagination, and the sitemap (AC-9, AC-10, AC-14 to AC-16)
   - [ ] Finish and hand over: motion, accessibility, `design.md` and `/styleguide`, the gates, then the SEO editors invited (AC-1, AC-2, AC-19 to AC-21)
 - [ ] Verify it: `/check verify SEO blog`
 
