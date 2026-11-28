@@ -242,7 +242,7 @@ Worth knowing: because you chose `//revit-modeling, /scan-to-bim, /bim-coordinat
 ### 20. SEO blog
 The SEO team writes, edits, and deletes posts in the Sanity Studio, and the site shows them at `/blog` (newest first, 12 per page) and `/blog/<slug>`, each with its own search title, description, share card, and `BlogPosting` structured data. Linked from the footer. Built after feature 11, whose canonical addresses, share cards, and sitemap it relies on. Enrolled 2026-11-26 (from spec 0021).
 **Done when:** the dataset is backed up before the SEO team is invited; an SEO editor with no GitHub account writes a post with headings, lists, links, and images, previews it, publishes it, and sees it live within minutes; a bad post never reaches the live site; and every blog page prerenders with structured data that validates.
-spec [0021](../specs/0021-blog-in-sanity/index.md)
+spec [0021](../specs/0021-blog-in-sanity/index.md), plus [0024](../specs/0024-blog-page-descriptions.md) (assumed decision, owes `/architect SEO blog`: the later list pages' descriptions and the Blog crumb's name)
 - [x] Design it (spec): `/architect SEO blog`
 - [ ] Build it: `/develop SEO blog` (after feature 11 is done)
   - [ ] Safety first: the nightly and after deploy backup of published documents (AC-1)

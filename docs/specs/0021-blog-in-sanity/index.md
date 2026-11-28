@@ -1,7 +1,7 @@
 # 0021. A blog the SEO team runs in Sanity
 
 **Date**: 2026-11-26
-**Status**: Proposed
+**Status**: In Progress
 **Scope feature**: 20, SEO blog (`docs/scope/scope.md`)
 **Depends on**: feature 11, SEO foundation (no spec yet). Build this after feature 11 is done; *What this needs from feature 11* below is the contract.
 **Amends**: [0019](../0019-sanity-editing-layer/index.md) (a second document type in the Studio, `post` in the webhook filter, Preview on site for posts, one Sanity loader shared by two collections, the dataset backup it owed) · [0002](../0002-content-model/index.md) (a `posts` collection and a `blogPage` collection, `blog` joins the reserved paths, `navigation.legal` becomes `navigation.footerLinks`)
