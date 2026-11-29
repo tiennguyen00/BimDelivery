@@ -125,16 +125,16 @@ const cardEntrance = (index: number) => ({
       {...cardEntrance(2)}
     />
   </FormBand>
-</PageLayout>
 
-{/**
- * The scroll reveal and the heading rule (spec 0005), the page's choice as on
- * the About page. The intro band carries no `data-reveal`: it moves on load
- * through the CSS `entrance` instead, so the two never touch the same thing.
- * The form band takes both (2026-10-31): it starts on screen at load, where
- * the entrance moves it, and what of it starts below the fold the scroll
- * reveal moves.
- */}
-<script>
-  import '../scripts/reveal';
-</script>
+  {/**
+   * The scroll reveal and the heading rule (spec 0005), the page's choice as on
+   * the About page. The intro band carries no `data-reveal`: it moves on load
+   * through the CSS `entrance` instead, so the two never touch the same thing.
+   * The form band takes both (2026-10-31): it starts on screen at load, where
+   * the entrance moves it, and what of it starts below the fold the scroll
+   * reveal moves.
+   */}
+  <script>
+    import '../scripts/reveal';
+  </script>
+</PageLayout>

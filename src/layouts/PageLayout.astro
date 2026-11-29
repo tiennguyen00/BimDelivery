@@ -147,16 +147,22 @@ const tagManager =
   >
     <Icon name="arrow-up" size={20} />
   </a>
-</BaseLayout>
 
-{/**
- * Smooth wheel scrolling on every page (prototype, 2026-10-09). It lives here,
- * not in the header, because it belongs to the page rather than to the nav.
- */}
-<script>
-  import '../scripts/smooth-scroll';
-  import '../scripts/back-to-top';
-</script>
+  {/**
+   * Smooth wheel scrolling on every page (prototype, 2026-10-09). It lives
+   * here, not in the header, because it belongs to the page rather than to
+   * the nav.
+   *
+   * Inside `BaseLayout`, like every page's own `<script>`: Astro writes a
+   * script where it stands, so one after the closing tag lands after
+   * `</html>`, which the HTML validator stops at (the SEO team's report,
+   * 2026-11-25). `src/build/seo-check.ts` fails the build if one does.
+   */}
+  <script>
+    import '../scripts/smooth-scroll';
+    import '../scripts/back-to-top';
+  </script>
+</BaseLayout>
 
 {/**
  * The back to top link's two states. Hidden is gated on `html.js`, like the
