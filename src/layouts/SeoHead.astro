@@ -92,6 +92,13 @@ const graph = jsonLdScript(
 );
 ---
 
+{/* Proves the SEO team's Search Console account owns the site. */}
+{settings.google?.siteVerification && (
+  <meta
+    name="google-site-verification"
+    content={settings.google.siteVerification}
+  />
+)}
 {canonical && <link rel="canonical" href={canonical} />}
 {noindex && <meta name="robots" content="noindex" />}
 {canonical && card && (

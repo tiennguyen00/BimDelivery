@@ -155,6 +155,19 @@ added and changed these fields:
   `https://www.facebook.com/`) are left out of the structured data. Paste the
   real profile addresses and they reach it with no code change.
 
+The SEO team's handover (2026-11-29) added two optional groups:
+
+- `contactPoint`: the phone line as search engines read it, the
+  Organization's `contactPoint` in the structured data. `contactType` (such
+  as `customer service`), `areaServed` (two letter country codes such as
+  `US`), and `availableLanguage` (codes such as `en`). It dials
+  `contact.phone`. Leave the group out and the structured data has none.
+- `google.siteVerification`: the `content` of the Search Console meta tag,
+  written into every page's head. `google.tagManager`: the Tag Manager
+  container id (`GTM-…`), loaded on production builds only. Google Analytics
+  4 is set up inside that container, so its `G-…` id never goes here, and no
+  other analytics snippet goes beside it.
+
 ### Search titles and descriptions
 
 Every page entry's `seo` sets its title (at most 60 characters) and its
