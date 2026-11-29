@@ -143,15 +143,15 @@ const OVERVIEW_ID = 'project-overview';
     text={detail.cta.text}
     button={detail.cta.button}
   />
-</PageLayout>
 
-{/**
- * The hero moves in on load through `SplitBand`'s CSS `entrance`. The
- * overview and the rooms band reveal on scroll (`reveal.ts`), and the
- * rooms band's arrows and words come alive through `room-carousel.ts`. The
- * next project band and the accent band do not move.
- */}
-<script>
-  import '../../scripts/reveal';
-  import '../../scripts/room-carousel';
-</script>
+  {/**
+   * The hero moves in on load through `SplitBand`'s CSS `entrance`. The
+   * overview and the rooms band reveal on scroll (`reveal.ts`), and the
+   * rooms band's arrows and words come alive through `room-carousel.ts`. The
+   * next project band and the accent band do not move.
+   */}
+  <script>
+    import '../../scripts/reveal';
+    import '../../scripts/room-carousel';
+  </script>
+</PageLayout>
