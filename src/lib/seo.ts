@@ -165,6 +165,15 @@ export const siteGraph = ({
 // Crawl rules
 
 /**
+ * What crawlers may do with the content once read, as a machine readable
+ * line (Cloudflare's Content Signals, https://contentsignals.org): search
+ * results, AI answers, and AI training, all allowed, in step with letting
+ * every AI crawler in. The SEO team asked for usage permissions in the file
+ * (their on-site report, 2026-11-25). Saying `no` to one is a client call.
+ */
+const CONTENT_SIGNAL = 'search=yes, ai-input=yes, ai-train=yes';
+
+/**
  * The text of `/robots.txt` (AC-9): every crawler, AI ones included, may read
  * every page; only the contact endpoint, which takes nothing but POST, is
  * off limits. The `Sitemap` line is left out when there is no sitemap (a
@@ -173,6 +182,7 @@ export const siteGraph = ({
 export const robotsTxt = (sitemap: string | undefined): string =>
   [
     'User-agent: *',
+    `Content-Signal: ${CONTENT_SIGNAL}`,
     'Allow: /',
     'Disallow: /api/',
     ...(sitemap === undefined ? [] : ['', `Sitemap: ${sitemap}`]),
@@ -200,6 +210,8 @@ export type ArticleTimes = Readonly<{
 type HeadBase = Readonly<{
   title: string;
   description: string;
+  /** The SEO team's target phrases, the entry's `seo.keywords`. */
+  keywords?: readonly string[];
   /** Absent means `settings.shareImage`. */
   image?: ShareSource;
   /** Home first, the page itself last; never fewer than two. */

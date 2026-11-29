@@ -59,6 +59,12 @@ const lang = z.enum(LOCALES);
 const seo = z.object({
   title: z.string().min(1).max(SEO_TITLE_MAX),
   description: z.string().min(SEO_DESCRIPTION_MIN).max(SEO_DESCRIPTION_MAX),
+  /**
+   * The SEO team's target phrases for the page (their on-page report,
+   * 2026-11-27), written as `<meta name="keywords">`. Google ignores the tag;
+   * it is here because the team tracks it. Left out, no tag.
+   */
+  keywords: z.array(z.string().min(1)).min(1).optional(),
 });
 
 const link = z.object({
@@ -1261,7 +1267,10 @@ const projects = defineCollection({
     /** The page's path, `/project/<slug>`. Unique per language. */
     slug,
     title: text.max(TITLE_MAX),
-    /** The tile's line, the detail intro, and the default description. */
+    /**
+     * The tile's line, the detail intro, and the default description when it
+     * is 50 to 160 characters (`projectDescription`).
+     */
     summary: text,
     /** The tile and the detail page's cover. */
     image: sanityPhoto,
