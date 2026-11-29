@@ -25,7 +25,7 @@ import Icon from '../components/ui/Icon.astro';
 import { resolveLocale } from '../i18n/locales';
 import { getNavigation, getSettings } from '../lib/content';
 import type { PageHead } from '../lib/seo';
-import { tagManagerFrame, tagManagerScript } from '../lib/tag-manager';
+import { tagManagerSrc } from '../lib/tag-manager';
 // Runs spec 0002's cross entry checks once per build. See the file for why.
 import '../lib/content-gate';
 
@@ -57,7 +57,8 @@ const tagManager =
     {/**
      * The site's one inline script of its own, and the only one that has to
      * be inline (beside it sit the JSON-LD, which is data, and Google Tag
-     * Manager's snippet, which is the SEO team's). The nav panels ship open in the HTML so the site works with no
+     * Manager's snippet, which is the SEO team's). The nav panels ship open
+     * in the HTML so the site works with no
      * JavaScript at all (AC-7), and the CSS that hides them is gated on this
      * flag. Astro compiles a component `<script>` to a deferred module that
      * runs after paint has begun, so a flag set there would arrive too late
@@ -68,28 +69,27 @@ const tagManager =
     <script is:inline>
       document.documentElement.classList.add('js');
     </script>
+    {/* Google Tag Manager's install snippet, as Google gives it. `gtag` must
+        push the `arguments` object itself, which the dataLayer reads a call
+        from; a rest array breaks it, hence the lint exception. */}
     {tagManager && (
-      <script is:inline set:html={tagManagerScript(tagManager)}></script>
+      <>
+        <script is:inline async src={tagManagerSrc(tagManager)}></script>
+        <script is:inline>
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            // eslint-disable-next-line prefer-rest-params
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+        </script>
+      </>
     )}
     <SeoHead head={head} settings={settings} />
     {/* A page's own head tags, such as the project pages' `preconnect` to
         Sanity's image CDN (spec 0019). */}
     <slot name="head" />
   </Fragment>
-
-  {/* Google's place for Tag Manager's no JavaScript frame: the top of the
-      body. Hidden, and inert whenever JavaScript runs. */}
-  {tagManager && (
-    <noscript>
-      <iframe
-        src={tagManagerFrame(tagManager)}
-        title="Google Tag Manager"
-        height="0"
-        width="0"
-        style="display:none;visibility:hidden"
-      ></iframe>
-    </noscript>
-  )}
 
   {/**
    * The skip link is the first focusable thing on every page. It sits off the
