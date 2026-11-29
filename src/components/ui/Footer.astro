@@ -23,6 +23,8 @@ import Emphasis from './Emphasis.astro';
 import Icon from './Icon.astro';
 import { bandGutterClass, bandWidthClass, cx } from './styles';
 import type { Link, Settings, SocialNetwork } from '../../lib/content';
+import { telHref } from '../../lib/contact';
+import { formatAddress } from '../../lib/seo';
 
 interface Props {
   legal?: readonly Link[];
@@ -50,12 +52,12 @@ const SOCIAL_NAMES: Readonly<Record<SocialNetwork, string>> = {
   tiktok: 'TikTok',
 };
 
-/** `https://www.example.com/` shown as `www.example.com`. */
-const displayUrl = (url: string): string =>
-  url.replace(/^https?:\/\//, '').replace(/\/$/, '');
-
-const telHref = (phone: string): string =>
-  `tel:${phone.replace(/[^+\d]/g, '')}`;
+/**
+ * The site's own address, `site` in astro.config.mjs (spec 0023), shown
+ * without its scheme: `https://bimdelivery.vn` reads `bimdelivery.vn`.
+ */
+const website = Astro.site?.origin;
+const displayUrl = (url: string): string => url.replace(/^https?:\/\//, '');
 
 const headingClass =
   'text-h3 font-bold tracking-wide text-balance text-heading uppercase';
@@ -93,13 +95,16 @@ const contactIconClass = 'shrink-0 text-accent';
         </div>
 
         <div>
-          <h2 class={cx(headingClass, 'text-center')}>
+          <h2 class={cx(headingClass, 'lg:text-center')}>
             {footer.contactHeading}
           </h2>
-          <ul class="mt-6 flex list-none flex-col p-0 items-center">
+          <ul class="mt-6 flex list-none flex-col p-0 lg:items-center">
             <li class={contactItemClass}>
               <Icon name="phone" size={18} class={contactIconClass} />
-              <a href={telHref(contact.phone)} class={linkClass}>
+              <a
+                href={telHref(contact.phone, contact.address.country)}
+                class={linkClass}
+              >
                 {contact.phone}
               </a>
             </li>
@@ -109,17 +114,19 @@ const contactIconClass = 'shrink-0 text-accent';
                 {contact.email}
               </a>
             </li>
-            {contact.website && (
+            {website && (
               <li class={contactItemClass}>
                 <Icon name="globe" size={18} class={contactIconClass} />
-                <a href={contact.website} class={linkClass}>
-                  {displayUrl(contact.website)}
+                <a href={website} class={linkClass}>
+                  {displayUrl(website)}
                 </a>
               </li>
             )}
             <li class={cx(contactItemClass, 'min-h-11 py-2')}>
               <Icon name="map-pin" size={18} class={contactIconClass} />
-              <address class="not-italic">{contact.address}</address>
+              <address class="not-italic">
+                {formatAddress(contact.address)}
+              </address>
             </li>
           </ul>
         </div>

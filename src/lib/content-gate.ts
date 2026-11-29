@@ -13,12 +13,15 @@
  * one call site rather than one per page.
  *
  * It exists to throw. Nothing reads the result, and that is not a mistake: the
- * value of the call is the checking it does on the way.
+ * value of the call is the checking it does on the way. One check here is
+ * its own: the navigation must link to the two pages the project breadcrumbs
+ * name (spec 0023).
  *
  * When a real page takes a getter over, drop it from this list. When the list
  * is empty, delete the file.
  */
-import { LOCALES } from '../i18n/locales';
+import { LOCALES, type Locale } from '../i18n/locales';
+import { BREADCRUMB_PARENTS, navLabel } from './project-detail';
 import {
   getAboutPage,
   getContactPage,
@@ -32,8 +35,26 @@ import {
   getStats,
 } from './content';
 
+/**
+ * The project breadcrumbs name the navigation's links to `/` and `/project`
+ * (spec 0023), so a menu without either fails here, by language, rather than
+ * leaving every project page without its trail.
+ */
+const checkBreadcrumbLinks = async (lang: Locale): Promise<void> => {
+  const { items } = await getNavigation(lang);
+  const missing = BREADCRUMB_PARENTS.filter(
+    (href) => navLabel(items, href) === undefined,
+  );
+  if (missing.length > 0) {
+    throw new Error(
+      `[content] navigation/${lang}: no menu link to ${missing.join(' or ')}; the project breadcrumbs take their names from these links (spec 0023)`,
+    );
+  }
+};
+
 await Promise.all(
   LOCALES.flatMap((lang) => [
+    checkBreadcrumbLinks(lang),
     getSettings(lang),
     getNavigation(lang),
     getStats(lang),

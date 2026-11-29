@@ -5,15 +5,19 @@
  * It now carries the design system (spec 0003): the tokens and base styles in
  * global.css, and EB Garamond and Playfair Display through Astro's fonts API.
  * Feature 5 (Site shell) adds the header, nav, and footer around the slot.
+ *
+ * It writes the `<title>` and the description and nothing else about search:
+ * the canonical, the robots tag, the share card, and the structured data are
+ * `SeoHead`'s, which `PageLayout` puts in the `head` slot (spec 0023). The
+ * dev only style guide uses this layout bare, so it gets none of them.
  */
 import { Font } from 'astro:assets';
-import { SITE_NOINDEX } from 'astro:env/server';
 import { resolveLocale } from '../i18n/locales';
 import '../styles/global.css';
 
 interface Props {
   title: string;
-  description?: string;
+  description: string;
 }
 
 const { title, description } = Astro.props;
@@ -37,10 +41,7 @@ const lang = resolveLocale(Astro.currentLocale);
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>{title}</title>
-    {description && <meta name="description" content={description} />}
-    {/* Every build that is not production (the dev link's previews carry
-        unpublished drafts) keeps out of search results (spec 0019). */}
-    {SITE_NOINDEX && <meta name="robots" content="noindex" />}
+    <meta name="description" content={description} />
     {/* Emits the @font-face rules and preloads the EB Garamond and Playfair files,
         which Astro serves from this site's own origin. */}
     <Font cssVariable="--font-garamond" preload />

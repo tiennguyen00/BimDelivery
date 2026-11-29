@@ -141,7 +141,12 @@ const serviceRow =
         : SERVICE_ROWS[4];
 ---
 
-<PageLayout title={home.seo.title} description={home.seo.description}>
+<PageLayout
+  head={{
+    ...home.seo,
+    image: { src: home.hero.image.src, alt: home.hero.image.alt ?? '' },
+  }}
+>
   {/**
    * 1. Hero. Its own full bleed photo band, not a Section tone, and the only
    * band on the site that slides up under the header card. It also carries
@@ -272,20 +277,20 @@ const serviceRow =
       />
     </Section>
   )}
-</PageLayout>
 
-{/**
- * The scroll reveal (spec 0005) is the page's choice, not a component's, so
- * it is imported here. The `data-reveal` and `data-reveal-stagger` attributes
- * the bands carry do nothing on a page that does not import it.
- *
- * So is the scroll aware nav underline: the bands' `navSection` props say
- * which nav item each one stands for (hero and intro are Home itself, the
- * services, why choose, and presence bands About & Services, the showcase
- * Project), and
- * only this page moves the underline while scrolling.
- */}
-<script>
-  import '../scripts/reveal';
-  import '../scripts/nav-spy';
-</script>
+  {/**
+   * The scroll reveal (spec 0005) is the page's choice, not a component's, so
+   * it is imported here. The `data-reveal` and `data-reveal-stagger` attributes
+   * the bands carry do nothing on a page that does not import it.
+   *
+   * So is the scroll aware nav underline: the bands' `navSection` props say
+   * which nav item each one stands for (hero and intro are Home itself, the
+   * services, why choose, and presence bands About & Services, the showcase
+   * Project), and
+   * only this page moves the underline while scrolling.
+   */}
+  <script>
+    import '../scripts/reveal';
+    import '../scripts/nav-spy';
+  </script>
+</PageLayout>

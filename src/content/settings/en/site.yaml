@@ -4,11 +4,33 @@ tagline: Precise BIM and Revit models, delivered on time.
 logo:
   src: ../../../assets/images/brand/logo.svg
   alt: BIM Delivery
+# The share card for a page with no photo of its own (spec 0023): the home
+# hero, cropped to 1200 by 630 at build. Swap it for a designed brand card
+# when there is one.
+shareImage:
+  src: ../../../assets/images/home/banner-homepage.jpg
+  alt: A residential tower and terraced hillside homes at dusk, their windows and pools lit warm among the trees
+# legalName: the registered company name, for search engines only. Left out
+# until it is confirmed; add it here and it reaches the structured data.
 contact:
   email: info@bimdelivery.vn
   phone: '0968906789'
-  address: 72/24 Phan Dang Luu, Duc Nhuan Ward, HCMC
-  website: https://www.bimdelivery.vn
+  address:
+    street: 72/24 Phan Dang Luu, Duc Nhuan Ward
+    city: Ho Chi Minh City
+    country: VN
+# The phone line as search engines read it (the SEO team's, 2026-11-29): what
+# it is for, the countries it serves, and the languages it answers in.
+contactPoint:
+  contactType: customer service
+  areaServed: [US, JP, AU, CA]
+  availableLanguage: [en]
+# The SEO team's Google accounts (2026-11-29): the Search Console verification
+# token, and the Tag Manager container that loads Google Analytics 4
+# (G-GJ4ZH057XT, set up inside the container, not here).
+google:
+  siteVerification: fDYplUV_-CDmT6WNxS4bStC9BQKQDjS2mCrqjnrgu4E
+  tagManager: GTM-NHK2MN4X
 # Placeholder profile links until the real accounts are confirmed.
 social:
   - network: facebook

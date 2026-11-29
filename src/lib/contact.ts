@@ -12,6 +12,7 @@
  * its content entry gives that code, so the language stays in content.
  */
 import { z } from 'astro/zod';
+import { internationalPhone, type Country } from './seo';
 
 /** The nine fields, in the order the form shows them. */
 export const CONTACT_FIELDS = [
@@ -200,14 +201,12 @@ export const toContactRequest = (
 };
 
 /**
- * A `tel:` link for a phone number as written for people: everything but the
- * digits goes, and a leading `+` stays (spec 0011, AC-14).
+ * The one `tel:` link function: a phone as written for people, dialled in
+ * international form, so a client abroad can tap it (spec 0011, AC-14; spec
+ * 0023). `0968906789` in `VN` gives `tel:+84968906789`.
  */
-export const telHref = (phone: string): string => {
-  const written = phone.trim();
-  const digits = written.replaceAll(/\D/g, '');
-  return `tel:${written.startsWith('+') ? '+' : ''}${digits}`;
-};
+export const telHref = (phone: string, country: Country): string =>
+  `tel:${internationalPhone(phone, country)}`;
 
 /**
  * What a submission can come back as. `invalid` carries codes, like

@@ -33,6 +33,7 @@ import ProjectRooms from '../../components/project/ProjectRooms.astro';
 import NextProject from '../../components/project/NextProject.astro';
 import { DEFAULT_LOCALE } from '../../i18n/locales';
 import {
+  getNavigation,
   getProjectPage,
   getProjects,
   getSettings,
@@ -40,11 +41,13 @@ import {
 } from '../../lib/content';
 import {
   nextProject,
+  projectBreadcrumbs,
   projectFacts,
   projectHead,
   projectHref,
 } from '../../lib/project-detail';
 import { categoryLine } from '../../lib/project-gallery';
+import type { PageHead } from '../../lib/seo';
 
 /**
  * As on the service route, `getStaticPaths` has no `Astro.currentLocale`, so
@@ -68,19 +71,25 @@ interface Props {
 
 const { project, next } = Astro.props;
 
-const [page, settings] = await Promise.all([
+const [page, settings, navigation] = await Promise.all([
   getProjectPage(project.lang),
   getSettings(project.lang),
+  getNavigation(project.lang),
 ]);
 
 const { detail } = page;
-const head = projectHead(project, settings.siteName);
+/** Its words, its cover as the share card, and Home, Project, itself. */
+const head: PageHead = {
+  ...projectHead(project, settings.siteName),
+  image: project.image,
+  breadcrumbs: projectBreadcrumbs(navigation.items, project),
+};
 const facts = projectFacts(project, detail, project.lang);
 
 const OVERVIEW_ID = 'project-overview';
 ---
 
-<PageLayout title={head.title} description={head.description}>
+<PageLayout head={head}>
   <link slot="head" rel="preconnect" href="https://cdn.sanity.io" />
 
   <SplitBand
@@ -134,15 +143,15 @@ const OVERVIEW_ID = 'project-overview';
     text={detail.cta.text}
     button={detail.cta.button}
   />
-</PageLayout>
 
-{/**
- * The hero moves in on load through `SplitBand`'s CSS `entrance`. The
- * overview and the rooms band reveal on scroll (`reveal.ts`), and the
- * rooms band's arrows and words come alive through `room-carousel.ts`. The
- * next project band and the accent band do not move.
- */}
-<script>
-  import '../../scripts/reveal';
-  import '../../scripts/room-carousel';
-</script>
+  {/**
+   * The hero moves in on load through `SplitBand`'s CSS `entrance`. The
+   * overview and the rooms band reveal on scroll (`reveal.ts`), and the
+   * rooms band's arrows and words come alive through `room-carousel.ts`. The
+   * next project band and the accent band do not move.
+   */}
+  <script>
+    import '../../scripts/reveal';
+    import '../../scripts/room-carousel';
+  </script>
+</PageLayout>

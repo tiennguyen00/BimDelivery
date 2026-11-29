@@ -37,6 +37,7 @@ import ProcessTimeline from '../components/service/ProcessTimeline.astro';
 import PresenceMap from '../components/service/PresenceMap.astro';
 import { DEFAULT_LOCALE } from '../i18n/locales';
 import { getHomePage, getServices, type Service } from '../lib/content';
+import type { PageHead } from '../lib/seo';
 import {
   planServicePage,
   type BandProps,
@@ -79,9 +80,16 @@ const bands = {
 
 const home = await getHomePage(service.lang);
 const plan = planServicePage(service.sections, home.presence);
+
+/**
+ * The share card is the first photo of the service's intro carousel; with no
+ * intro section, `SeoHead` falls back to `settings.shareImage` (spec 0023).
+ */
+const intro = service.sections.find((block) => block.type === 'intro');
+const head: PageHead = { ...service.seo, image: intro?.images[0] };
 ---
 
-<PageLayout title={service.seo.title} description={service.seo.description}>
+<PageLayout head={head}>
   {plan.map(({ key, block, headingId, background, entranceFrom }) => {
     /**
      * The one widening cast: `key` is the block's own `type/layout`, so the
@@ -108,15 +116,15 @@ const plan = planServicePage(service.sections, home.presence);
       </Section>
     );
   })}
-</PageLayout>
 
-{/**
- * The scroll reveal and the heading rule (spec 0005), the page's choice as on
- * the other pages. The intro takes no `data-reveal`: it moves on load
- * through the CSS `entrance` instead. The block right after it takes both,
- * spec 0012's rule generalised (`entranceFrom`): on screen at load the
- * entrance moves it, below the fold the scroll reveal.
- */}
-<script>
-  import '../scripts/reveal';
-</script>
+  {/**
+   * The scroll reveal and the heading rule (spec 0005), the page's choice as on
+   * the other pages. The intro takes no `data-reveal`: it moves on load
+   * through the CSS `entrance` instead. The block right after it takes both,
+   * spec 0012's rule generalised (`entranceFrom`): on screen at load the
+   * entrance moves it, below the fold the scroll reveal.
+   */}
+  <script>
+    import '../scripts/reveal';
+  </script>
+</PageLayout>

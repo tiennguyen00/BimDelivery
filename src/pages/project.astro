@@ -36,7 +36,12 @@ const FILTER_ID = 'project-filter';
 const LIST_ID = 'project-list';
 ---
 
-<PageLayout title={page.seo.title} description={page.seo.description}>
+<PageLayout
+  head={{
+    ...page.seo,
+    image: { src: page.hero.image.src, alt: page.hero.image.alt ?? '' },
+  }}
+>
   {/* The tiles' photos load from Sanity's image CDN (spec 0019). */}
   {projects.length > 0 && (
     <link slot="head" rel="preconnect" href="https://cdn.sanity.io" />
@@ -89,29 +94,29 @@ const LIST_ID = 'project-list';
     text={page.cta.text}
     button={page.cta.button}
   />
-</PageLayout>
 
-{/**
- * Seven scripts, the page's choice, and every animation on the page is
- * motion's (2026-10-09). `reveal.ts` (spec 0005), as on the About and
- * Contact pages: every tile below the fold reveals through the list's
- * stagger. `enter.ts` plays the load entrance: the hero (steps 0 to 2), then
- * the first row of tiles (steps 3 and 4). It comes after `reveal.ts`, so a
- * tile the reveal has already taken is left to it. `hero-scroll.ts` spreads
- * the hero's words and slides the header away as the visitor scrolls out of
- * the hero, and back. The empty state and the accent band do not move.
- * `project-filter.ts` runs the hero's filter, and finds nothing to do when
- * the page has no projects. `parallax.ts` slides each tile's photo and words
- * as it crosses the screen. `tile-shimmer.ts` sweeps a shimmer over each
- * tile until its photo arrives, then fades the photo in (2026-10-26); after
- * a filter change `enter.ts` plays the shown tiles in again.
- */}
-<script>
-  import '../scripts/reveal';
-  import '../scripts/enter';
-  import '../scripts/hero-scroll';
-  import '../scripts/project-filter';
-  import '../scripts/select-menu';
-  import '../scripts/parallax';
-  import '../scripts/tile-shimmer';
-</script>
+  {/**
+   * Seven scripts, the page's choice, and every animation on the page is
+   * motion's (2026-10-09). `reveal.ts` (spec 0005), as on the About and
+   * Contact pages: every tile below the fold reveals through the list's
+   * stagger. `enter.ts` plays the load entrance: the hero (steps 0 to 2), then
+   * the first row of tiles (steps 3 and 4). It comes after `reveal.ts`, so a
+   * tile the reveal has already taken is left to it. `hero-scroll.ts` spreads
+   * the hero's words and slides the header away as the visitor scrolls out of
+   * the hero, and back. The empty state and the accent band do not move.
+   * `project-filter.ts` runs the hero's filter, and finds nothing to do when
+   * the page has no projects. `parallax.ts` slides each tile's photo and words
+   * as it crosses the screen. `tile-shimmer.ts` sweeps a shimmer over each
+   * tile until its photo arrives, then fades the photo in (2026-10-26); after
+   * a filter change `enter.ts` plays the shown tiles in again.
+   */}
+  <script>
+    import '../scripts/reveal';
+    import '../scripts/enter';
+    import '../scripts/hero-scroll';
+    import '../scripts/project-filter';
+    import '../scripts/select-menu';
+    import '../scripts/parallax';
+    import '../scripts/tile-shimmer';
+  </script>
+</PageLayout>

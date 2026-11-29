@@ -7,7 +7,8 @@ intro: Revit modeling, documentation, and BIM coordination for Interior, Archite
 hero:
   image:
     src: https://images.pexels.com/photos/16846525/pexels-photo-16846525.jpeg?auto=compress&cs=tinysrgb&w=2400
-    decorative: true
+    # Also the page's share card text (`og:image:alt`, spec 0023).
+    alt: A curved glass and steel office building seen from street level, rising into a cloudy blue sky
 filter:
   label: Filter projects
   serviceLabel: Service

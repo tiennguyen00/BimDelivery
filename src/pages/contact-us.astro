@@ -27,6 +27,7 @@ import { entranceClass, entranceStyle } from '../components/ui/entrance';
 import { resolveLocale } from '../i18n/locales';
 import { getContactPage, getServices } from '../lib/content';
 import { telHref } from '../lib/contact';
+import { formatAddress } from '../lib/seo';
 
 const lang = resolveLocale(Astro.currentLocale);
 
@@ -65,7 +66,12 @@ const cardEntrance = (index: number) => ({
 });
 ---
 
-<PageLayout title={page.seo.title} description={page.seo.description}>
+<PageLayout
+  head={{
+    ...page.seo,
+    image: { src: page.photo.src, alt: page.photo.alt ?? '' },
+  }}
+>
   <Section tone="canvas" labelledBy="intro-heading">
     <IntroBand
       heading={page.heading}
@@ -83,6 +89,7 @@ const cardEntrance = (index: number) => ({
     noScript={form.noScript}
     email={details.email}
     phone={details.phone}
+    country={details.address.country}
     entranceFrom={FORM_ENTRANCE}
   >
     <ContactForm
@@ -98,14 +105,17 @@ const cardEntrance = (index: number) => ({
       slot="cards"
       icon="headset"
       heading={page.cards.talk.heading}
-      body={{ label: details.phone, href: telHref(details.phone) }}
+      body={{
+        label: details.phone,
+        href: telHref(details.phone, details.address.country),
+      }}
       {...cardEntrance(0)}
     />
     <ContactCard
       slot="cards"
       icon="map-pin"
       heading={page.cards.visit.heading}
-      body={details.address}
+      body={formatAddress(details.address)}
       {...cardEntrance(1)}
     />
     <ContactCard
@@ -115,16 +125,16 @@ const cardEntrance = (index: number) => ({
       {...cardEntrance(2)}
     />
   </FormBand>
-</PageLayout>
 
-{/**
- * The scroll reveal and the heading rule (spec 0005), the page's choice as on
- * the About page. The intro band carries no `data-reveal`: it moves on load
- * through the CSS `entrance` instead, so the two never touch the same thing.
- * The form band takes both (2026-10-31): it starts on screen at load, where
- * the entrance moves it, and what of it starts below the fold the scroll
- * reveal moves.
- */}
-<script>
-  import '../scripts/reveal';
-</script>
+  {/**
+   * The scroll reveal and the heading rule (spec 0005), the page's choice as on
+   * the About page. The intro band carries no `data-reveal`: it moves on load
+   * through the CSS `entrance` instead, so the two never touch the same thing.
+   * The form band takes both (2026-10-31): it starts on screen at load, where
+   * the entrance moves it, and what of it starts below the fold the scroll
+   * reveal moves.
+   */}
+  <script>
+    import '../scripts/reveal';
+  </script>
+</PageLayout>

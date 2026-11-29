@@ -43,7 +43,7 @@ const serviceSide = (index: number): 'start' | 'end' =>
   index % 2 === 0 ? 'end' : 'start';
 ---
 
-<PageLayout title={about.seo.title} description={about.seo.description}>
+<PageLayout head={{ ...about.seo, image: photo(about.intro.image) }}>
   <SplitBand
     headingLevel={1}
     heading={about.intro.heading}
@@ -115,13 +115,13 @@ const serviceSide = (index: number): 'start' | 'end' =>
   <!-- <Section tone="raised" id="media">
     <div class="aspect-video w-full rounded-ui bg-panel" data-reveal></div>
   </Section> -->
-</PageLayout>
 
-{/**
- * The scroll reveal (spec 0005), the page's choice as on the other pages.
- * The first band takes no `data-reveal`: it moves on load through the CSS
- * `entrance` instead, so the two never touch the same thing.
- */}
-<script>
-  import '../scripts/reveal';
-</script>
+  {/**
+   * The scroll reveal (spec 0005), the page's choice as on the other pages.
+   * The first band takes no `data-reveal`: it moves on load through the CSS
+   * `entrance` instead, so the two never touch the same thing.
+   */}
+  <script>
+    import '../scripts/reveal';
+  </script>
+</PageLayout>

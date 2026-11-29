@@ -39,7 +39,12 @@ const page = await getFaqPage(lang);
 const faqSchema = jsonLdScript(faqPageJsonLd(page.questions));
 ---
 
-<PageLayout title={page.seo.title} description={page.seo.description}>
+<PageLayout
+  head={{
+    ...page.seo,
+    image: { src: page.hero.image.src, alt: page.hero.image.alt ?? '' },
+  }}
+>
   <Fragment slot="head">
     <script is:inline type="application/ld+json" set:html={faqSchema}></script>
   </Fragment>
@@ -81,21 +86,21 @@ const faqSchema = jsonLdScript(faqPageJsonLd(page.questions));
     text={page.cta.text}
     button={page.cta.button}
   />
-</PageLayout>
 
-{/**
- * Motion: a question slides open and shut through `accordion-item`, and
- * nothing moves on load. The hero's words are there at first paint. The
- * search and the questions stay still on purpose: a linked question (`#id`)
- * is scrolled into place while the page loads, and a column still rising
- * would leave it 24px off once it settles. Under reduced motion nothing
- * moves.
- *
- * The search over the questions, and opening the question a link points at
- * (`#id`), on load and on every hash change. With no script the box is
- * gone, the questions all show, and `#id` still jumps to its question,
- * closed.
- */}
-<script>
-  import '../../scripts/faq';
-</script>
+  {/**
+   * Motion: a question slides open and shut through `accordion-item`, and
+   * nothing moves on load. The hero's words are there at first paint. The
+   * search and the questions stay still on purpose: a linked question (`#id`)
+   * is scrolled into place while the page loads, and a column still rising
+   * would leave it 24px off once it settles. Under reduced motion nothing
+   * moves.
+   *
+   * The search over the questions, and opening the question a link points at
+   * (`#id`), on load and on every hash change. With no script the box is
+   * gone, the questions all show, and `#id` still jumps to its question,
+   * closed.
+   */}
+  <script>
+    import '../../scripts/faq';
+  </script>
+</PageLayout>

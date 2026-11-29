@@ -1,0 +1,138 @@
+---
+/**
+ * The search and sharing part of every public page's `<head>` (spec 0023):
+ * the canonical address, the robots tag, the share card, and the site graph
+ * (the company, the site, and the page's breadcrumbs as JSON-LD). `BaseLayout`
+ * writes the `<title>` and the description; `PageLayout` renders this in
+ * `BaseLayout`'s `head` slot.
+ *
+ * The canonical is worked out here from the page's own address, never passed
+ * in, so no route can name the wrong one. At build `Astro.url.pathname` ends
+ * in `.html` (`build.format: 'file'`); `canonicalUrl` drops it.
+ *
+ * The 404 page (`head.noindex`) gets `noindex` and nothing that names an
+ * address: no canonical, no share card. A `SITE_NOINDEX` build (the dev
+ * link's previews) puts `noindex` on every page but keeps the production
+ * canonical and card on purpose: a preview names the address the page will
+ * have once published.
+ *
+ * Every share photo becomes a 1200 by 630 JPEG on an absolute `https`
+ * address: a local file or a Pexels link through `getImage`, copied to this
+ * site's origin at build, and a Sanity upload through `shareImageUrl`.
+ *
+ * `src/build/seo-check.ts` reads these tags back from every built page. A
+ * change to how a tag is written here keeps `readPage` in step.
+ */
+import { getImage } from 'astro:assets';
+import { SITE_NOINDEX } from 'astro:env/server';
+import { OG_LOCALES, resolveLocale } from '../i18n/locales';
+import type { Settings } from '../lib/content';
+import {
+  SHARE_HEIGHT,
+  SHARE_WIDTH,
+  isFullShareSize,
+  isSanityPhoto,
+  shareImageUrl,
+} from '../lib/sanity-image';
+import { jsonLdScript } from '../lib/faq';
+import {
+  canonicalUrl,
+  siteGraph,
+  type PageHead,
+  type ShareSource,
+} from '../lib/seo';
+
+interface Props {
+  head: PageHead;
+  settings: Settings;
+}
+
+const { head, settings } = Astro.props;
+
+const site = Astro.site;
+if (site === undefined) {
+  throw new Error('[seo] `site` is not set in astro.config.mjs');
+}
+
+const lang = resolveLocale(Astro.currentLocale);
+const noindex = head.noindex === true || SITE_NOINDEX;
+
+type ShareCard = Readonly<{ url: string; alt: string; fullSize: boolean }>;
+
+const shareCard = async (photo: ShareSource): Promise<ShareCard> => {
+  if (isSanityPhoto(photo)) {
+    return {
+      url: shareImageUrl(photo),
+      alt: photo.alt,
+      fullSize: isFullShareSize(photo),
+    };
+  }
+  const image = await getImage({
+    src: photo.src,
+    width: SHARE_WIDTH,
+    height: SHARE_HEIGHT,
+    fit: 'cover',
+    position: 'center',
+    format: 'jpg',
+    quality: 80,
+  });
+  return { url: new URL(image.src, site).href, alt: photo.alt, fullSize: true };
+};
+
+const canonical =
+  head.noindex === true ? undefined : canonicalUrl(Astro.url.pathname, site);
+const card =
+  canonical === undefined
+    ? undefined
+    : await shareCard(head.image ?? settings.shareImage);
+
+/** The company, the site, and the page's breadcrumbs, on every page. */
+const graph = jsonLdScript(
+  siteGraph({ settings, site, lang, breadcrumbs: head.breadcrumbs }),
+);
+---
+
+{/* Proves the SEO team's Search Console account owns the site. */}
+{settings.google?.siteVerification && (
+  <meta
+    name="google-site-verification"
+    content={settings.google.siteVerification}
+  />
+)}
+{canonical && <link rel="canonical" href={canonical} />}
+{noindex && <meta name="robots" content="noindex" />}
+{canonical && card && (
+  <>
+    <meta property="og:type" content={head.type ?? 'website'} />
+    <meta property="og:site_name" content={settings.siteName} />
+    <meta property="og:title" content={head.title} />
+    <meta property="og:description" content={head.description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={OG_LOCALES[lang]} />
+    <meta property="og:image" content={card.url} />
+    <meta property="og:image:alt" content={card.alt} />
+    {card.fullSize && (
+      <>
+        <meta property="og:image:width" content={String(SHARE_WIDTH)} />
+        <meta property="og:image:height" content={String(SHARE_HEIGHT)} />
+      </>
+    )}
+    {head.type === 'article' && (
+      <>
+        <meta
+          property="article:published_time"
+          content={head.article.publishedTime}
+        />
+        {head.article.modifiedTime && (
+          <meta
+            property="article:modified_time"
+            content={head.article.modifiedTime}
+          />
+        )}
+      </>
+    )}
+    <meta name="twitter:card" content="summary_large_image" />
+  </>
+)}
+{head.keywords && <meta name="keywords" content={head.keywords.join(', ')} />}
+<script is:inline type="application/ld+json" set:html={graph}></script>

@@ -42,6 +42,7 @@ import Button from './Button.astro';
 import Icon from './Icon.astro';
 import { bandGutterClass, bandWidthClass } from './styles';
 import type { Link, NavItem, NavUi, Settings } from '../../lib/content';
+import { canonicalPath } from '../../lib/seo';
 
 interface Props {
   items: readonly NavItem[];
@@ -60,13 +61,12 @@ type NavGroup = Readonly<{ label: string; children: readonly Link[] }>;
 const hasChildren = (item: NavItem): item is NavGroup => 'children' in item;
 
 /**
- * `/about-us` and `/about-us/` are the same page, so both sides lose a trailing
- * slash before they are compared. `/` normalises to itself.
+ * `/about-us.html` (the page at build), `/about-us/`, and `/about-us` are the
+ * same page, so both sides become its one address before they are compared
+ * (spec 0023). `/` stays itself.
  */
-const normalise = (path: string): string => path.replace(/\/+$/, '') || '/';
-
-const here = normalise(currentPath);
-const isCurrent = (href: string): boolean => normalise(href) === here;
+const here = canonicalPath(currentPath);
+const isCurrent = (href: string): boolean => canonicalPath(href) === here;
 
 /**
  * A page below a nav item's path, such as `/project/harbour-tower` under
@@ -76,7 +76,7 @@ const isCurrent = (href: string): boolean => normalise(href) === here;
  * `/project`, and `/` marks nothing, or every page would mark Home.
  */
 const isSectionActive = (href: string): boolean => {
-  const base = normalise(href);
+  const base = canonicalPath(href);
   return base !== '/' && here.startsWith(`${base}/`);
 };
 
