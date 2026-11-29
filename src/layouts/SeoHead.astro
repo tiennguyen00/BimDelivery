@@ -127,4 +127,5 @@ const graph = jsonLdScript(
     <meta name="twitter:card" content="summary_large_image" />
   </>
 )}
+{head.keywords && <meta name="keywords" content={head.keywords.join(', ')} />}
 <script is:inline type="application/ld+json" set:html={graph}></script>
