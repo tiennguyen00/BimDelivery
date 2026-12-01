@@ -19,6 +19,18 @@ contact:
     street: 72/24 Phan Dang Luu, Duc Nhuan Ward
     city: Ho Chi Minh City
     country: VN
+# The phone line as search engines read it (the SEO team's, 2026-11-29): what
+# it is for, the countries it serves, and the languages it answers in.
+contactPoint:
+  contactType: customer service
+  areaServed: [US, JP, AU, CA]
+  availableLanguage: [en]
+# The SEO team's Google accounts (2026-11-29): the Search Console verification
+# token, and the Tag Manager container that loads Google Analytics 4
+# (G-GJ4ZH057XT, set up inside the container, not here).
+google:
+  siteVerification: fDYplUV_-CDmT6WNxS4bStC9BQKQDjS2mCrqjnrgu4E
+  tagManager: GTM-NHK2MN4X
 # Placeholder profile links until the real accounts are confirmed.
 social:
   - network: facebook

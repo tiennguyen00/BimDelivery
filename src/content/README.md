@@ -155,13 +155,32 @@ added and changed these fields:
   `https://www.facebook.com/`) are left out of the structured data. Paste the
   real profile addresses and they reach it with no code change.
 
+The SEO team's handover (2026-11-29) added two optional groups:
+
+- `contactPoint`: the phone line as search engines read it, the
+  Organization's `contactPoint` in the structured data. `contactType` (such
+  as `customer service`), `areaServed` (two letter country codes such as
+  `US`), and `availableLanguage` (codes such as `en`). It dials
+  `contact.phone`. Leave the group out and the structured data has none.
+- `google.siteVerification`: the `content` of the Search Console meta tag,
+  written into every page's head. `google.tagManager`: the Tag Manager
+  container id (`GTM-…`), loaded on production builds only. Google Analytics
+  4 is set up inside that container, so its `G-…` id never goes here, and no
+  other analytics snippet goes beside it.
+
 ### Search titles and descriptions
 
 Every page entry's `seo` sets its title (at most 60 characters) and its
 description (50 to 160). A project without its own `seo` in the Studio uses
-`<title> | <site name>` and its summary. After every build a check reads each
-page. Two pages sharing a title or a description, a page lacking one, or
-headings that skip a level are problems: with `seoIntegration({ enforce:
-true })` in `astro.config.mjs` they fail the build, and with `enforce: false`
-they are logged as warnings. A length outside those limits is always only a
-warning. Give each page its own words.
+`<title> | <site name>` and its summary, or its first intro paragraph when the
+summary is a short line outside 50 to 160 (such as "Middle East"). After every
+build a check reads each page. Two pages sharing a title or a description, a
+page lacking one, headings that skip a level, or anything after `</html>`
+are problems: with `seoIntegration({ enforce: true })` in `astro.config.mjs`
+they fail the build, and with `enforce: false` they are logged as warnings. A
+length outside those limits is always only a warning. Give each page its own
+words.
+
+An entry's `seo` may also list `keywords`, the SEO team's target phrases
+(2026-11-27), written as `<meta name="keywords">`. Google ignores that tag,
+so it never replaces a good title and description.

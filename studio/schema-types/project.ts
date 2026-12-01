@@ -81,7 +81,7 @@ export const project = defineType({
       type: 'string',
       group: 'tile',
       description:
-        'One line under the title on the tile, and the default search description.',
+        'One line under the title on the tile. Also the search description when it is 50 to 160 characters; otherwise the first Intro paragraph is used.',
       validation: (rule) => rule.required(),
     }),
     defineField({

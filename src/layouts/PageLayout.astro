@@ -16,6 +16,7 @@
  * description, and share photo, built from its own entry. Its address is
  * never passed; `SeoHead` works out the canonical from the route.
  */
+import { SITE_NOINDEX } from 'astro:env/server';
 import BaseLayout from './BaseLayout.astro';
 import SeoHead from './SeoHead.astro';
 import Header from '../components/ui/Header.astro';
@@ -24,6 +25,7 @@ import Icon from '../components/ui/Icon.astro';
 import { resolveLocale } from '../i18n/locales';
 import { getNavigation, getSettings } from '../lib/content';
 import type { PageHead } from '../lib/seo';
+import { tagManagerSrc } from '../lib/tag-manager';
 // Runs spec 0002's cross entry checks once per build. See the file for why.
 import '../lib/content-gate';
 
@@ -38,13 +40,25 @@ const [navigation, settings] = await Promise.all([
   getNavigation(lang),
   getSettings(lang),
 ]);
+
+/**
+ * The SEO team's Google Tag Manager container (`src/lib/tag-manager.ts`), on
+ * production builds only: not in `astro dev`, and not on a `SITE_NOINDEX`
+ * build (the dev link's previews), so neither counts as a visit.
+ */
+const tagManager =
+  import.meta.env.PROD && !SITE_NOINDEX
+    ? settings.google?.tagManager
+    : undefined;
 ---
 
 <BaseLayout title={head.title} description={head.description}>
   <Fragment slot="head">
     {/**
-     * The only inline script on the site, and the only one that has to be
-     * inline. The nav panels ship open in the HTML so the site works with no
+     * The site's one inline script of its own, and the only one that has to
+     * be inline (beside it sit the JSON-LD, which is data, and Google Tag
+     * Manager's snippet, which is the SEO team's). The nav panels ship open
+     * in the HTML so the site works with no
      * JavaScript at all (AC-7), and the CSS that hides them is gated on this
      * flag. Astro compiles a component `<script>` to a deferred module that
      * runs after paint has begun, so a flag set there would arrive too late
@@ -55,6 +69,22 @@ const [navigation, settings] = await Promise.all([
     <script is:inline>
       document.documentElement.classList.add('js');
     </script>
+    {/* Google Tag Manager's install snippet, as Google gives it. `gtag` must
+        push the `arguments` object itself, which the dataLayer reads a call
+        from; a rest array breaks it, hence the lint exception. */}
+    {tagManager && (
+      <>
+        <script is:inline async src={tagManagerSrc(tagManager)}></script>
+        <script is:inline>
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            // eslint-disable-next-line prefer-rest-params
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+        </script>
+      </>
+    )}
     <SeoHead head={head} settings={settings} />
     {/* A page's own head tags, such as the project pages' `preconnect` to
         Sanity's image CDN (spec 0019). */}
@@ -117,16 +147,22 @@ const [navigation, settings] = await Promise.all([
   >
     <Icon name="arrow-up" size={20} />
   </a>
-</BaseLayout>
 
-{/**
- * Smooth wheel scrolling on every page (prototype, 2026-10-09). It lives here,
- * not in the header, because it belongs to the page rather than to the nav.
- */}
-<script>
-  import '../scripts/smooth-scroll';
-  import '../scripts/back-to-top';
-</script>
+  {/**
+   * Smooth wheel scrolling on every page (prototype, 2026-10-09). It lives
+   * here, not in the header, because it belongs to the page rather than to
+   * the nav.
+   *
+   * Inside `BaseLayout`, like every page's own `<script>`: Astro writes a
+   * script where it stands, so one after the closing tag lands after
+   * `</html>`, which the HTML validator stops at (the SEO team's report,
+   * 2026-11-25). `src/build/seo-check.ts` fails the build if one does.
+   */}
+  <script>
+    import '../scripts/smooth-scroll';
+    import '../scripts/back-to-top';
+  </script>
+</BaseLayout>
 
 {/**
  * The back to top link's two states. Hidden is gated on `html.js`, like the

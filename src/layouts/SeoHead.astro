@@ -92,6 +92,13 @@ const graph = jsonLdScript(
 );
 ---
 
+{/* Proves the SEO team's Search Console account owns the site. */}
+{settings.google?.siteVerification && (
+  <meta
+    name="google-site-verification"
+    content={settings.google.siteVerification}
+  />
+)}
 {canonical && <link rel="canonical" href={canonical} />}
 {noindex && <meta name="robots" content="noindex" />}
 {canonical && card && (
@@ -127,4 +134,5 @@ const graph = jsonLdScript(
     <meta name="twitter:card" content="summary_large_image" />
   </>
 )}
+{head.keywords && <meta name="keywords" content={head.keywords.join(', ')} />}
 <script is:inline type="application/ld+json" set:html={graph}></script>

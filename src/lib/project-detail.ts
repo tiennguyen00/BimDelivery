@@ -15,6 +15,8 @@ import type {
   ProjectCategory,
   ProjectPage,
 } from './content';
+import { splitEmphasis } from './emphasis';
+import { SEO_DESCRIPTION_MAX, SEO_DESCRIPTION_MIN } from './project-fields';
 import { withSiteName, type Crumb } from './seo';
 
 /** A project's page, `/project/<slug>`. */
@@ -177,15 +179,55 @@ export const projectBreadcrumbs = (
   ];
 };
 
+/** Length as a reader counts it, as the build check does. */
+const characters = (text: string): number => [...text].length;
+
+/**
+ * Text cut to at most `max` characters at the last word break that fits,
+ * ending in an ellipsis when cut. Text that fits comes back unchanged.
+ */
+export const clipText = (text: string, max: number): string => {
+  if (characters(text) <= max) return text;
+  const room = [...text].slice(0, max - 1).join('');
+  const lastSpace = room.lastIndexOf(' ');
+  const words = lastSpace > 0 ? room.slice(0, lastSpace) : room;
+  return `${words.replace(/[\s,;:.]+$/u, '')}…`;
+};
+
+/**
+ * The search description a project gets without its own `seo`: the summary
+ * when it reads as one (50 to 160 characters), otherwise the first intro
+ * paragraph as plain text, cut to fit. Many summaries are a short tile line
+ * such as "Middle East", which as a description would be the same on every
+ * project page (the SEO team's duplicate content report, 2026-11-25).
+ */
+export const projectDescription = (project: Project): string => {
+  const length = characters(project.summary);
+  if (length >= SEO_DESCRIPTION_MIN && length <= SEO_DESCRIPTION_MAX) {
+    return project.summary;
+  }
+  const [lead = project.summary] = project.intro;
+  const plain = splitEmphasis(lead)
+    .map((run) => run.text)
+    .join('')
+    .replaceAll(/\s+/g, ' ')
+    .trim();
+  return clipText(plain, SEO_DESCRIPTION_MAX);
+};
+
 /**
  * The page head's words: the entry's `seo` when it sets one, otherwise
- * `<title> | <site name>` and the summary.
+ * `<title> | <site name>` and `projectDescription`.
  */
 export const projectHead = (
   project: Project,
   siteName: string,
-): Readonly<{ title: string; description: string }> =>
+): Readonly<{
+  title: string;
+  description: string;
+  keywords?: readonly string[];
+}> =>
   project.seo ?? {
     title: withSiteName(project.title, siteName),
-    description: project.summary,
+    description: projectDescription(project),
   };

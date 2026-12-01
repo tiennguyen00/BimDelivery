@@ -7,7 +7,8 @@ import {
 
 /**
  * A page's search title and description. Optional on a project: left empty,
- * the site uses `<title> | <site name>` and the summary.
+ * the site uses `<title> | <site name>` and the summary, or the first intro
+ * paragraph when the summary is not 50 to 160 characters (`projectHead`).
  */
 export const seo = defineType({
   name: 'seo',

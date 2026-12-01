@@ -36,6 +36,8 @@ export type PageFacts = Readonly<{
   headings: readonly Heading[];
   /** The raw text of every `application/ld+json` script. */
   jsonLd: readonly string[];
+  /** Whatever follows the last `</html>`, trimmed; empty on a sound page. */
+  afterHtml: string;
 }>;
 
 const ENTITIES: Readonly<Record<string, string>> = {
@@ -110,7 +112,10 @@ export const readPage = (html: string): PageFacts => {
     .map((match) => match[2] ?? '');
   const visible = source.replaceAll(HIDDEN_BLOCK, '');
   const metaTags = tags(source, 'meta');
+  const htmlEnd = source.toLowerCase().lastIndexOf('</html>');
   return {
+    afterHtml:
+      htmlEnd === -1 ? '' : source.slice(htmlEnd + '</html>'.length).trim(),
     redirect: metaTags.some((meta) => hasToken(meta['http-equiv'], 'refresh')),
     titles: [...visible.matchAll(TITLE)].map((match) => textOf(match[1] ?? '')),
     canonicals: tags(source, 'link')
@@ -346,6 +351,21 @@ const notFoundFindings = (facts: PageFacts): readonly Finding[] => {
 };
 
 /**
+ * Nothing after `</html>`. Astro writes a `<script>` where it stands, so one
+ * placed after a page's layout lands there; the HTML validator calls it a
+ * stray tag and stops reading (the SEO team's report, 2026-11-25).
+ */
+const documentEndFindings = (facts: PageFacts): readonly Finding[] =>
+  facts.afterHtml === ''
+    ? []
+    : [
+        {
+          rule: 'document end',
+          detail: `"${short(facts.afterHtml)}" follows </html>; move the page's <script> inside its layout`,
+        },
+      ];
+
+/**
  * Every rule one page can break on its own (AC-3, AC-5, AC-11 to AC-13). A
  * route's canonical must be `site` plus the address its file is served at.
  * `files` is every file under `dist/client/`, relative, with `/` separators.
@@ -358,6 +378,7 @@ export const pageProblems = (
   const { file, path, facts } = page;
   if (facts.redirect) return [];
   return [
+    ...documentEndFindings(facts),
     ...headingFindings(facts.headings),
     ...jsonLdFindings(facts.jsonLd),
     ...dateFindings(facts),

@@ -73,6 +73,12 @@ const lang = z.enum(LOCALES);
 const seo = z.object({
   title: z.string().min(1).max(SEO_TITLE_MAX),
   description: z.string().min(SEO_DESCRIPTION_MIN).max(SEO_DESCRIPTION_MAX),
+  /**
+   * The SEO team's target phrases for the page (their on-page report,
+   * 2026-11-27), written as `<meta name="keywords">`. Google ignores the tag;
+   * it is here because the team tracks it. Left out, no tag.
+   */
+  keywords: z.array(z.string().min(1)).min(1).optional(),
 });
 
 const link = z.object({
@@ -249,6 +255,52 @@ const settings = defineCollection({
           country: z.enum(COUNTRIES),
         }),
       }),
+      /**
+       * The phone line as search engines read it, the Organization's
+       * `contactPoint` in the structured data (the SEO team's, 2026-11-29).
+       * It dials `contact.phone`. Left out, the structured data has none.
+       */
+      contactPoint: z
+        .strictObject({
+          /** What the line is for, such as `customer service` or `sales`. */
+          contactType: text,
+          /** The countries it serves, as two letter codes such as `US`. */
+          areaServed: z
+            .array(
+              z
+                .string()
+                .regex(/^[A-Z]{2}$/, 'must be a two letter code such as `US`'),
+            )
+            .min(1),
+          /** The languages it answers in, as codes such as `en`. */
+          availableLanguage: z
+            .array(
+              z.string().regex(/^[a-z]{2,3}$/, 'must be a code such as `en`'),
+            )
+            .min(1),
+        })
+        .optional(),
+      /**
+       * The SEO team's Google accounts (2026-11-29). `siteVerification` is
+       * the Search Console token every page's head carries; `tagManager` is
+       * the container that loads Google Analytics, on production builds
+       * only (`PageLayout`). Both are public ids, not secrets.
+       */
+      google: z
+        .strictObject({
+          siteVerification: z
+            .string()
+            .regex(/^[\w-]+$/, 'must be the `content` value of the meta tag')
+            .optional(),
+          tagManager: z
+            .string()
+            .regex(
+              /^GTM-[A-Z0-9]+$/,
+              'must be a container id such as `GTM-ABC123`',
+            )
+            .optional(),
+        })
+        .optional(),
       social: z.array(
         z.object({
           network: z.enum([
@@ -1208,7 +1260,10 @@ const projects = defineCollection({
     /** The page's path, `/project/<slug>`. Unique per language. */
     slug,
     title: text.max(TITLE_MAX),
-    /** The tile's line, the detail intro, and the default description. */
+    /**
+     * The tile's line, the detail intro, and the default description when it
+     * is 50 to 160 characters (`projectDescription`).
+     */
     summary: text,
     /** The tile and the detail page's cover. */
     image: sanityPhoto,
