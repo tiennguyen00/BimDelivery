@@ -38,10 +38,11 @@ if (first === undefined) {
     text={blogPage.cta.text}
     button={blogPage.cta.button}
   />
-</PageLayout>
 
-{/* The cards rise with the scroll reveal's stagger; the heading block plays
-    the CSS `entrance`. Under reduced motion nothing moves. */}
-<script>
-  import '../../scripts/reveal';
-</script>
+  {/* The cards rise with the scroll reveal's stagger; the heading block plays
+      the CSS `entrance`. Under reduced motion nothing moves. Inside the
+      layout, so the script lands before `</html>`. */}
+  <script>
+    import '../../scripts/reveal';
+  </script>
+</PageLayout>

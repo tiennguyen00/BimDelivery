@@ -354,7 +354,7 @@ const navigation = defineCollection({
     /**
      * Footer only links, in the footer's bottom row (spec 0021): the blog,
      * later the privacy page feature 13 adds. The `/blog` link's label is
-     * also the name of a post's middle breadcrumb (spec 0024).
+     * also the name of a post's middle breadcrumb.
      */
     footerLinks: z.array(link).optional(),
   }),
@@ -975,42 +975,61 @@ const faqPage = defineCollection({
     }),
 });
 
+/** The placeholders the blog's templates may hold; `fill` completes them. */
+const BLOG_PLACEHOLDERS: readonly string[] = ['page', 'total'];
+
 /**
- * A line `fill` completes (spec 0021), refused without each of its
- * placeholders, so a typo never ships a literal `{page}`.
+ * A line `fill` completes with a list page's number (spec 0021): refused
+ * without `{page}`, or with any placeholder other than `{page}` and
+ * `{total}`, so a typo never ships a literal `{pag}`.
  */
-const templateText = (...names: readonly string[]) =>
-  text.refine((line) => names.every((name) => line.includes(`{${name}}`)), {
-    error: (issue) =>
-      `must contain ${names.map((name) => `\`{${name}}\``).join(' and ')}: "${String(issue.input)}"`,
-  });
+const pageTemplate = text.superRefine((line, context) => {
+  const unknown = [...line.matchAll(/\{([^{}]*)\}/g)]
+    .map((match) => match[1] ?? '')
+    .filter((name) => !BLOG_PLACEHOLDERS.includes(name));
+  if (!line.includes('{page}')) {
+    context.addIssue({
+      code: 'custom',
+      message: `must contain \`{page}\`: "${line}"`,
+    });
+  }
+  if (unknown.length > 0) {
+    context.addIssue({
+      code: 'custom',
+      message: `may only use \`{page}\` and \`{total}\`, not ${unknown.map((name) => `\`{${name}}\``).join(', ')}: "${line}"`,
+    });
+  }
+});
 
 // The blog's own words (spec 0021): the list's head and heading, the empty
-// state, the later pages' titles and descriptions (spec 0024), the
-// pagination, the labels around a post, and the closing band. Strict at
-// every level. The posts themselves come from Sanity (`posts`).
+// state, the later pages' titles and descriptions, the pagination, the
+// labels around a post, and the closing band. Strict at every level. The
+// posts themselves come from Sanity (`posts`).
 const blogPage = defineCollection({
   loader: load('blogPage', 'yaml'),
   schema: z.strictObject({
     lang,
-    /** `/blog`'s own; page 2 onward fill them into the two templates below. */
+    /** `/blog`'s own; page 2 onward take the two templates below. */
     seo: z.strictObject(seo.shape),
     /** The list's `h1`. */
     heading: text,
     intro: emphasisText,
     /** Shown in place of the cards when no post is published. */
     empty: text,
-    /** Page 2 onward's title, from `seo.title`, "{title}, page {page}". */
-    pageTitle: templateText('title', 'page'),
-    /** Page 2 onward's description, from `seo.description` (spec 0024). */
-    pageDescription: templateText('description', 'page'),
+    /**
+     * Page 2 onward's whole title, site name included, as every title in
+     * content is: "Blog, page {page} | BIM Delivery".
+     */
+    pageTitle: pageTemplate,
+    /** Page 2 onward's own description, so no two list pages share one. */
+    pageDescription: pageTemplate,
     pagination: z.strictObject({
       /** The nav's name for a screen reader, not shown. */
       navLabel: text,
       previous: text,
       next: text,
       /** "Page {page} of {total}". */
-      status: templateText('page', 'total'),
+      status: pageTemplate,
     }),
     /** The words around a post: "All posts", "Published", "Updated". */
     post: z.strictObject({ backLink: text, published: text, updated: text }),

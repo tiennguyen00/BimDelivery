@@ -10,7 +10,7 @@ import { navLabel } from './project-detail';
 import { shareImageUrl } from './sanity-image';
 import {
   canonicalUrl,
-  organizationIdOf,
+  organizationId,
   withSiteName,
   type Crumb,
   type PageHead,
@@ -65,7 +65,8 @@ export const blogPages = <T>(
 
 /**
  * A template with its `{name}` placeholders filled, the FAQ's `countLine`
- * pattern. The schema refuses a template missing one it needs.
+ * pattern. The blog's templates take `{page}` and `{total}`; the schema
+ * refuses one without `{page}` or with any other placeholder.
  */
 export const fill = (
   template: string,
@@ -87,16 +88,10 @@ export const formatPostDate = (date: string, lang: string): string =>
 
 // Breadcrumbs
 
-/** The label of the footer link to `href`, if there is one (spec 0024). */
-export const footerLabel = (
-  links: readonly Link[],
-  href: string,
-): string | undefined => links.find((link) => link.href === href)?.label;
-
 /**
- * Home, Blog, then the post (spec 0023). Home is the header link's label,
- * Blog the footer link's (spec 0024). Absent only when either link is
- * missing, which the content gate already refuses.
+ * Home, Blog, then the post (spec 0021). Home is the header link's label,
+ * Blog the footer link's, since the header has no Blog link. Absent only
+ * when either link is missing, which the content gate already refuses.
  */
 export const postBreadcrumbs = (
   navigation: Readonly<{
@@ -106,7 +101,7 @@ export const postBreadcrumbs = (
   post: Pick<Post, 'title' | 'slug'>,
 ): readonly [Crumb, Crumb, Crumb] | undefined => {
   const home = navLabel(navigation.items, '/');
-  const blog = footerLabel(navigation.footerLinks, BLOG_PATH);
+  const blog = navLabel(navigation.footerLinks, BLOG_PATH);
   if (home === undefined || blog === undefined) return undefined;
   return [
     { name: home, path: '/' },
@@ -147,37 +142,41 @@ export const postHead = (
 
 /**
  * What a list page hands `PageLayout`: `/blog` takes `blogPage.seo` as it
- * is; page `n` fills its number into the title (spec 0021) and the
- * description (spec 0024), so no two list pages share either.
+ * is; page `n` takes its own whole title and description from the two
+ * templates, filled with its number and the page count, so no two list
+ * pages share either (AC-14). No image (the site's share photo) and no
+ * breadcrumbs, as spec 0023 decided for list pages.
  */
 export const listHead = (
   blogPage: Pick<BlogPage, 'seo' | 'pageTitle' | 'pageDescription'>,
   page: Pick<ListPage<unknown>, 'page' | 'total'>,
-): PageHead =>
-  page.page <= 1
-    ? { ...blogPage.seo }
-    : {
-        title: fill(blogPage.pageTitle, {
-          title: blogPage.seo.title,
-          page: page.page,
-        }),
-        description: fill(blogPage.pageDescription, {
-          description: blogPage.seo.description,
-          page: page.page,
-          total: page.total,
-        }),
-      };
+): PageHead => {
+  if (page.page <= 1) return { ...blogPage.seo };
+  const values = { page: page.page, total: page.total };
+  return {
+    title: fill(blogPage.pageTitle, values),
+    description: fill(blogPage.pageDescription, values),
+  };
+};
 
 // Structured data
 
 /**
  * A post's `BlogPosting` (AC-15): its own words and dates, the share card
- * photo, its canonical address, and the company (the site graph's
- * Organization, by `@id`) as both author and publisher. Write it through
+ * photo, its canonical address, and the company as both author and
+ * publisher. The company carries the site graph's Organization `@id` and
+ * also its name and address, since this is a script of its own and not
+ * every reader joins `@id`s across scripts. Write it through
  * `jsonLdScript`, so no `<` can close the script.
  */
 export const postJsonLd = (post: Post, siteName: string, site: URL) => {
-  const company = { '@id': organizationIdOf(site) };
+  const company = {
+    '@type': 'Organization',
+    '@id': organizationId(site),
+    name: siteName,
+    url: new URL('/', site).href,
+  };
+  const url = canonicalUrl(postHref(post.slug), site);
   return {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
@@ -187,7 +186,8 @@ export const postJsonLd = (post: Post, siteName: string, site: URL) => {
     datePublished: post.publishedAt,
     dateModified: post.updatedAt ?? post.publishedAt,
     inLanguage: post.lang,
-    mainEntityOfPage: canonicalUrl(postHref(post.slug), site),
+    url,
+    mainEntityOfPage: url,
     author: company,
     publisher: company,
   };

@@ -24,7 +24,7 @@ ui:
   footerNavLabel: Footer
   backToTop: Back to top
 # The footer's bottom row (spec 0021); the header stays as it is. The /blog
-# link's label also names a post's middle breadcrumb (spec 0024), so the
+# link's label also names a post's middle breadcrumb, so the
 # build fails if it goes.
 footerLinks:
   - label: Blog

@@ -14,6 +14,14 @@ export const POST_TITLE_MAX = 100;
 export const POST_SLUG_MAX = 96;
 
 /**
+ * The longest post title that still reads whole in search results once the
+ * site name is added: about 60 characters, less the 15 of " | BIM Delivery".
+ * Past it, the Studio asks for an SEO title (a warning, never a refusal).
+ * Change it with `settings.siteName`.
+ */
+export const POST_TITLE_SEARCH_MAX = 45;
+
+/**
  * Slugs a post may not take. `page` would collide with the list's later
  * pages, `/blog/page/<n>`.
  */

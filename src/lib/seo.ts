@@ -116,7 +116,7 @@ export const breadcrumbList = (crumbs: readonly Crumb[], site: URL) => ({
  * structured data (a blog post's `author` and `publisher`, spec 0021)
  * points at it instead of repeating the company.
  */
-export const organizationIdOf = (site: URL): string =>
+export const organizationId = (site: URL): string =>
   new URL('/#organization', site).href;
 
 /**
@@ -138,13 +138,13 @@ export const siteGraph = ({
   breadcrumbs?: readonly Crumb[];
 }>) => {
   const home = new URL('/', site).href;
-  const organizationId = organizationIdOf(site);
+  const companyId = organizationId(site);
   const { contact } = settings;
   const sameAs = sameAsLinks(settings.social);
   const telephone = internationalPhone(contact.phone, contact.address.country);
   const organization = {
     '@type': 'Organization',
-    '@id': organizationId,
+    '@id': companyId,
     name: settings.siteName,
     ...(settings.legalName !== undefined && { legalName: settings.legalName }),
     url: home,
@@ -172,7 +172,7 @@ export const siteGraph = ({
     name: settings.siteName,
     url: home,
     inLanguage: lang,
-    publisher: { '@id': organizationId },
+    publisher: { '@id': companyId },
   };
   return {
     '@context': 'https://schema.org',

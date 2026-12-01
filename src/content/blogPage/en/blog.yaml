@@ -11,9 +11,11 @@ seo:
 heading: Insights
 intro: Practical notes on ==BIM modelling, coordination, and delivery==, written by the people who do the work.
 empty: No posts yet. Check back soon.
-# Page 2 onward. `{title}` and `{description}` are the `seo` lines above.
-pageTitle: '{title}, page {page}'
-pageDescription: '{description} Page {page} of {total}.'
+# Page 2 onward, each a whole text of its own (the title keeps the site
+# name, as every title does). `{page}` is the page's number, `{total}` the
+# number of pages; no other placeholder is allowed.
+pageTitle: 'BIM Insights and Guides, page {page} | BIM Delivery'
+pageDescription: 'Page {page} of {total} of the BIM Delivery blog: practical notes on BIM modelling, coordination, and delivery.'
 pagination:
   navLabel: Blog pages
   previous: Newer posts
