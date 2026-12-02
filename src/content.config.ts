@@ -242,6 +242,11 @@ const settings = defineCollection({
       shareImage: z.strictObject({ src: image(), alt: text }),
       /** The registered company name, for the structured data only. */
       legalName: text.optional(),
+      /**
+       * Another name the company goes by, for the structured data only: the
+       * Organization's `alternateName` (the SEO team's, 2026-12-02).
+       */
+      alternateName: text.optional(),
       // Strict, so a leftover field (such as the removed `website`, now
       // `site` in astro.config.mjs) fails the build by name.
       contact: z.strictObject({

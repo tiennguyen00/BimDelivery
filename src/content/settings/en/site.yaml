@@ -12,6 +12,9 @@ shareImage:
   alt: A residential tower and terraced hillside homes at dusk, their windows and pools lit warm among the trees
 # legalName: the registered company name, for search engines only. Left out
 # until it is confirmed; add it here and it reaches the structured data.
+# alternateName: another name the company goes by, for search engines only
+# (the SEO team's, 2026-12-02).
+alternateName: BIM Delivery
 contact:
   email: info@bimdelivery.vn
   phone: '0968906789'

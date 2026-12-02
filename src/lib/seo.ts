@@ -90,6 +90,7 @@ export const sameAsLinks = (
 export type SiteFacts = Readonly<{
   siteName: string;
   legalName?: string;
+  alternateName?: string;
   contact: Readonly<{ email: string; phone: string; address: PostalAddress }>;
   /** The phone line's purpose, countries, and languages, when given. */
   contactPoint?: Readonly<{
@@ -147,6 +148,9 @@ export const siteGraph = ({
     '@id': companyId,
     name: settings.siteName,
     ...(settings.legalName !== undefined && { legalName: settings.legalName }),
+    ...(settings.alternateName !== undefined && {
+      alternateName: settings.alternateName,
+    }),
     url: home,
     logo: new URL('/apple-touch-icon.png', site).href,
     email: contact.email,

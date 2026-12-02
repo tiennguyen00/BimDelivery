@@ -144,6 +144,9 @@ added and changed these fields:
 - `legalName` (optional): the registered company name. It appears only in
   the structured data search engines read. Leave it out until it is
   confirmed.
+- `alternateName` (optional): another name the company goes by, such as a
+  short form. It appears only in the structured data search engines read.
+  Today it repeats `siteName`, as the SEO team's schema asked.
 - `contact.address` is three fields: `street`, `city`, and `country` (a code
   such as `VN`). Pages show `street, city`. The country picks the calling
   code that every phone link dials, so `0968906789` becomes
