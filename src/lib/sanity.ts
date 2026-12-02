@@ -105,6 +105,7 @@ export const POSTS_QUERY = `*[_type == "post"]{
   publishedAt,
   updatedAt,
   seo{ title, description },
+  structuredData,
   "cover": cover{ ${PHOTO} },
   body[]{
     _type,
@@ -116,7 +117,8 @@ export const POSTS_QUERY = `*[_type == "post"]{
       markDefs[]{ _type, _key, href, nofollow },
       children[]{ _type, _key, text, marks }
     },
-    _type == "bodyImage" => { caption, "photo": @{ ${PHOTO} } }
+    _type == "bodyImage" => { caption, "photo": @{ ${PHOTO} } },
+    _type == "bodyTable" => { rows[]{ _key, cells } }
   }
 }`;
 
@@ -231,6 +233,10 @@ const toRoom = (raw: unknown): unknown =>
 const nonEmpty = (raw: unknown): unknown =>
   Array.isArray(raw) && raw.length === 0 ? undefined : raw;
 
+/** Absent rather than blank: a paste box emptied by hand may keep a space. */
+const nonBlank = (raw: unknown): unknown =>
+  typeof raw === 'string' && raw.trim() === '' ? undefined : raw;
+
 /**
  * One body item, a new object: a block as GROQ gave it without its `null`s,
  * a body image with its photo turned like every other (`source: 'sanity'`).
@@ -259,6 +265,7 @@ export const toPostData = (doc: unknown): Raw => {
     publishedAt: doc.publishedAt,
     updatedAt: doc.updatedAt,
     seo: isRecord(doc.seo) ? orAbsent(compact(doc.seo)) : undefined,
+    structuredData: nonBlank(doc.structuredData),
     cover: toPhoto(doc.cover),
     body: Array.isArray(doc.body) ? doc.body.map(toBodyItem) : doc.body,
   });

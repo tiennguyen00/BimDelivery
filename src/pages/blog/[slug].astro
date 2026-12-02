@@ -8,7 +8,8 @@
  * Its head (spec 0023's API, through `postHead`): the post's search words,
  * its cover as the share card, `article` with its dates, and Home, Blog, the
  * post as breadcrumbs. Its `BlogPosting` JSON-LD goes in the `head` slot,
- * beside the site graph whose Organization it names as author.
+ * beside the site graph whose Organization it names as author, and then the
+ * editor's extra structured data when the post has some (spec 0025).
  *
  * As on the other dynamic routes, `getStaticPaths` reads the default
  * locale, which is the whole route table today.
@@ -20,7 +21,12 @@ import PostHeader from '../../components/blog/PostHeader.astro';
 import CtaBand from '../../components/ui/CtaBand.astro';
 import Section from '../../components/ui/Section.astro';
 import { DEFAULT_LOCALE } from '../../i18n/locales';
-import { postBreadcrumbs, postHead, postJsonLd } from '../../lib/blog';
+import {
+  extraJsonLd,
+  postBreadcrumbs,
+  postHead,
+  postJsonLd,
+} from '../../lib/blog';
 import {
   getBlogPage,
   getNavigation,
@@ -61,12 +67,20 @@ const head = postHead(
   postBreadcrumbs(navigation, post),
 );
 const postSchema = jsonLdScript(postJsonLd(post, settings.siteName, site));
+const extra = extraJsonLd(post);
 ---
 
 <PageLayout head={head}>
   <Fragment slot="head">
     <link rel="preconnect" href="https://cdn.sanity.io" />
     <script is:inline type="application/ld+json" set:html={postSchema}></script>
+    {extra && (
+      <script
+        is:inline
+        type="application/ld+json"
+        set:html={jsonLdScript(extra)}
+      ></script>
+    )}
   </Fragment>
 
   <Section tone="canvas" width="narrow" labelledBy="post-heading">

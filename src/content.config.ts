@@ -55,6 +55,7 @@ import {
   RESERVED_POST_SLUGS,
   bodyProblems,
   isCalendarDate,
+  readStructuredData,
 } from './lib/post-fields';
 import {
   POSTS_QUERY,
@@ -1379,6 +1380,13 @@ const bodyImage = z.strictObject({
   caption: text.max(CAPTION_MAX).optional(),
 });
 
+/** A table (spec 0025); `bodyProblems` checks its shape. */
+const bodyTable = z.strictObject({
+  _type: z.literal('bodyTable'),
+  _key: text,
+  rows: z.array(z.strictObject({ _key: text, cells: z.array(z.string()) })),
+});
+
 /**
  * Every blog post, read from Sanity once per build through the shared loader
  * (spec 0021): a broken post fails a strict build naming it, `<lang>/<slug>`
@@ -1417,8 +1425,18 @@ const posts = defineCollection({
       updatedAt: isoDate.optional(),
       /** Absent: the title and description are derived (`postHead`). */
       seo: z.strictObject(seo.shape).optional(),
+      /** The editor's extra JSON-LD, read into its parts (spec 0025). */
+      structuredData: z
+        .string()
+        .transform((source, ctx) => {
+          const read = readStructuredData(source);
+          if (read.ok) return read.nodes;
+          ctx.addIssue({ code: 'custom', message: read.problem });
+          return z.NEVER;
+        })
+        .optional(),
       body: z
-        .array(z.discriminatedUnion('_type', [bodyBlock, bodyImage]))
+        .array(z.discriminatedUnion('_type', [bodyBlock, bodyImage, bodyTable]))
         .superRefine((body, ctx) => {
           bodyProblems(body).forEach((message) => {
             ctx.addIssue({ code: 'custom', message });

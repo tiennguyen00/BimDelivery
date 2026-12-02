@@ -7,11 +7,12 @@ import {
 
 /**
  * A blog post's body (spec 0021): paragraphs, two heading levels, bullet and
- * numbered lists, bold, italic, links, and images. No `h1` (the post's
- * title is the page's one), no raw HTML, no other block types.
+ * numbered lists, bold, italic, links, images, and tables (spec 0025). No
+ * `h1` (the post's title is the page's one), no raw HTML, no other block
+ * types.
  *
  * The whole body rules (an `h3` before the first `h2`, a list nested too
- * deep, an empty body) are `bodyProblems` from `src/lib/post-fields.ts`, the
+ * deep, a broken table, an empty body) are `bodyProblems` from `src/lib/post-fields.ts`, the
  * same function the site's build runs, so the two never disagree.
  */
 export const postBody = defineType({
@@ -70,6 +71,7 @@ export const postBody = defineType({
       },
     }),
     defineArrayMember({ type: 'bodyImage' }),
+    defineArrayMember({ type: 'bodyTable' }),
   ],
   validation: (rule) =>
     rule.custom(

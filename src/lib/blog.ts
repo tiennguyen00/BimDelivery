@@ -1,7 +1,7 @@
 /**
  * The blog's pure parts (spec 0021): addresses, the list's pages, dates, the
- * filled in copy, each page's head, the breadcrumbs, and a post's
- * `BlogPosting`. Data in, strings and plain objects out; the routes in
+ * filled in copy, each page's head, the breadcrumbs, a post's `BlogPosting`,
+ * and its extra structured data (spec 0025). Data in, strings and plain objects out; the routes in
  * `src/pages/blog/` and the components in `src/components/blog/` call them.
  */
 import type { BlogPage, Link, NavItem, Post } from './content';
@@ -192,3 +192,14 @@ export const postJsonLd = (post: Post, siteName: string, site: URL) => {
     publisher: company,
   };
 };
+
+/**
+ * The editor's extra structured data (spec 0025), such as a `FAQPage`, as
+ * one graph, or `undefined` when the post has none. Its parts are written as
+ * pasted; `readStructuredData` has already refused any the site writes
+ * itself. Write it through `jsonLdScript`, so no `<` can close the script.
+ */
+export const extraJsonLd = (post: Pick<Post, 'structuredData'>) =>
+  post.structuredData === undefined
+    ? undefined
+    : { '@context': 'https://schema.org', '@graph': post.structuredData };

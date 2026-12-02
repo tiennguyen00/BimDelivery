@@ -1377,7 +1377,13 @@ come from `src/lib/blog.ts`. Every band is `canvas`; no new token.
   list `mt-2` inside its item. Links are `accent` and underlined at rest
   (7.71:1, never colour alone), the underline thickening on hover. Photos are
   `<figure>`s, `my-10`, `rounded-ui`, lazy, at the column's width; a caption
-  is `text-small` `ink-muted` (8.33:1), `mt-3`.
+  is `text-small` `ink-muted` (8.33:1), `mt-3`. A table (`PostTable`, spec
+  0025) is `text-small` in a `rounded-ui` box with a `line` border, `my-10`:
+  the headings `ink-strong` on `raised` (14.05:1), the first column
+  `ink-strong` (15.83:1), the cells `ink` (11.66:1), `line` rules between
+  rows. Columns are at least `min-w-36` (`min-w-28` from `lg`); a table wider
+  than its box scrolls sideways inside it, by touch or by arrow keys, with
+  the base focus ring. From `lg` the box is `w-narrow`, as wide as the cover.
 - **`Pagination`**, a labelled nav: the newer page's link on the start side
   and the older page's on the end side, both secondary buttons (`accent`
   border and label, 7.71:1; on hover an `accent` fill with `on-accent`,

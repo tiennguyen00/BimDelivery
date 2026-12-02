@@ -12,6 +12,7 @@ import {
   POST_TITLE_MAX,
   POST_TITLE_SEARCH_MAX,
   RESERVED_POST_SLUGS,
+  readStructuredData,
 } from '../../src/lib/post-fields';
 import { SLUG_PATTERN } from '../../src/lib/project-fields';
 import { API_VERSION } from '../project';
@@ -235,6 +236,20 @@ export const post = defineType({
               : [{ message: description, path: ['description'] }]),
           ];
           return errors.length === 0 ? true : errors;
+        }),
+    }),
+    defineField({
+      name: 'structuredData',
+      title: 'Extra structured data (JSON-LD)',
+      type: 'text',
+      rows: 10,
+      description:
+        'Optional. Paste the FAQPage or HowTo part of the JSON-LD here. The site already adds the company, the article, and the breadcrumbs to every post, so leave those parts out. What it says must also be in the post.',
+      validation: (rule) =>
+        rule.custom((source) => {
+          if (source === undefined || source.trim() === '') return true;
+          const read = readStructuredData(source);
+          return read.ok ? true : read.problem;
         }),
     }),
     defineField({

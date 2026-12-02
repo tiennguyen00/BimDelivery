@@ -245,6 +245,27 @@ const sampleBody: PostBodyValue = [
     level: 1,
     children: [span('a', 'A numbered item')],
   },
+  {
+    _type: 'bodyTable',
+    _key: 'table',
+    rows: [
+      ['LOD stage', 'Use', 'Architecture', 'Interior', 'Landscape'],
+      [
+        'LOD 100',
+        'Feasibility and massing',
+        'Generic building massing and gross floor area',
+        'Programmatic zones and adjacency diagrams',
+        'Site boundary and basic terrain contours',
+      ],
+      [
+        'LOD 300',
+        'Tender documents',
+        'Accurate size, shape, and location',
+        'Finishes and fitted furniture',
+        'Graded surfaces and planting',
+      ],
+    ].map((cells, index) => ({ _key: `r${index}`, cells })),
+  },
   ...(firstProject === undefined
     ? []
     : [

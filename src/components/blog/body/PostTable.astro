@@ -1,0 +1,62 @@
+---
+/**
+ * A table in a post's body (spec 0025). The first row heads the columns and
+ * the first column names the rows, so both are `<th>`s with a `scope`; cells
+ * are plain text. Headings are `ink-strong` on `raised` (14.05:1), and cells
+ * are `ink` on canvas (11.66:1), between `line` rules.
+ *
+ * From `lg` it is as wide as the cover, past the reading column. A table
+ * wider than its box scrolls sideways inside it, so the page never does. The
+ * box takes focus, so the arrow keys scroll it, and its name is the table's
+ * own headings.
+ */
+import type { PostBody } from '../../../lib/content';
+
+type BodyTable = Extract<PostBody[number], { _type: 'bodyTable' }>;
+
+interface Props {
+  node: BodyTable;
+}
+
+const { node } = Astro.props;
+const [head, ...rows] = node.rows.map((row) => row.cells);
+const headings = head ?? [];
+const name = headings.filter((heading) => heading.trim() !== '').join(', ');
+---
+
+<div
+  role="region"
+  aria-label={name}
+  tabindex="0"
+  class="my-10 overflow-x-auto rounded-ui border border-line lg:w-narrow"
+>
+  <table class="w-full border-collapse text-start text-small">
+    <thead class="bg-raised text-ink-strong">
+      <tr>
+        {headings.map((heading) => (
+          <th
+            scope="col"
+            class="min-w-36 px-4 py-3 text-start align-bottom font-semibold lg:min-w-28 lg:px-3"
+          >
+            {heading}
+          </th>
+        ))}
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map(([first, ...cells]) => (
+        <tr class="border-t border-line">
+          <th
+            scope="row"
+            class="px-4 py-3 text-start align-top font-semibold text-ink-strong lg:px-3"
+          >
+            {first}
+          </th>
+          {cells.map((cell) => (
+            <td class="px-4 py-3 align-top lg:px-3">{cell}</td>
+          ))}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>

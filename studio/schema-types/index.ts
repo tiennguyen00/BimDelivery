@@ -1,4 +1,5 @@
 import { bodyImage } from './body-image';
+import { bodyTable, bodyTableRow } from './body-table';
 import { introText } from './intro-text';
 import { photo } from './photo';
 import { post } from './post';
@@ -17,5 +18,7 @@ export const schemaTypes = [
   post,
   postBody,
   bodyImage,
+  bodyTable,
+  bodyTableRow,
   previewRequest,
 ];
