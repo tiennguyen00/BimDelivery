@@ -9,8 +9,20 @@
 # - By hand, from the Actions tab.
 #
 # Drafts are left out because any signed in GitHub user can download a public
-# repository's artifacts. Uploaded files are left out because the renders are
-# large; a file deleted in the Media tool is not recoverable from here.
+# repository's artifacts. Photo files are left out because the renders are
+# large: `--raw` keeps every link to a photo and the photo's record, but not
+# the photo itself. Never use `--no-assets` here, which erases the links too.
+#
+# To restore, download a file from its run and unzip it, sign in with
+# `pnpm --filter bim-delivery-studio exec sanity login`, then import it. Give
+# the full path of the file. Each import also starts a Deploy.
+# - Bring back what was deleted, change nothing else:
+#     pnpm --filter bim-delivery-studio exec sanity dataset import <file> -d production --missing
+# - Put everything in the file back as it was. This also undoes every later
+#   edit to those documents:
+#     pnpm --filter bim-delivery-studio exec sanity dataset import <file> -d production --replace
+# A photo deleted in the Media tool is gone for good, and stops the import.
+# Add `--allow-failing-assets` to restore the rest without it.
 #
 # Reuses the Viewer token the preview build reads drafts with. If it cannot
 # export, stop and decide again (spec 0021): a stronger token would sit in
@@ -56,7 +68,7 @@ jobs:
       - name: Export the published documents
         run: >-
           pnpm --filter bim-delivery-studio exec sanity dataset export production
-          "$GITHUB_WORKSPACE/$FILE.tar.gz" --no-drafts --no-assets
+          "$GITHUB_WORKSPACE/$FILE.tar.gz" --no-drafts --raw
         env:
           FILE: ${{ steps.name.outputs.file }}
           SANITY_AUTH_TOKEN: ${{ secrets.SANITY_READ_TOKEN }}
