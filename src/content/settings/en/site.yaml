@@ -34,20 +34,22 @@ contactPoint:
 google:
   siteVerification: fDYplUV_-CDmT6WNxS4bStC9BQKQDjS2mCrqjnrgu4E
   tagManager: GTM-NHK2MN4X
-# Placeholder profile links until the real accounts are confirmed.
+# Only LinkedIn is live for now. The other networks are hidden until their
+# real profile addresses are confirmed: uncomment one and paste its address
+# to bring it back.
 social:
-  - network: facebook
-    url: https://www.facebook.com/
   - network: linkedin
-    url: https://www.linkedin.com/
-  - network: youtube
-    url: https://www.youtube.com/
-  - network: instagram
-    url: https://www.instagram.com/
-  - network: x
-    url: https://x.com/
-  - network: tiktok
-    url: https://www.tiktok.com/
+    url: https://www.linkedin.com/company/bim-delivery/
+  # - network: facebook
+  #   url: https://www.facebook.com/
+  # - network: youtube
+  #   url: https://www.youtube.com/
+  # - network: instagram
+  #   url: https://www.instagram.com/
+  # - network: x
+  #   url: https://x.com/
+  # - network: tiktok
+  #   url: https://www.tiktok.com/
 footer:
   intro:
     - Building ==better AEC projects== through BIM
