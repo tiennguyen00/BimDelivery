@@ -20,6 +20,9 @@ export default defineConfig(
     'studio/.sanity/',
     'workers/*/.wrangler/',
     'workers/*/worker-configuration.d.ts',
+    // The performance report's results (spec 0027).
+    'perf/results/',
+    'perf/previous/',
     // The site Worker's generated binding types (spec 0022).
     'worker-configuration.d.ts',
   ]),

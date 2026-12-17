@@ -1,7 +1,8 @@
 # The site at the root, plus the Sanity Studio and the build relay Worker
-# (spec 0019). Each has its own package.json; the site's CI install leaves
-# the Studio's packages out.
+# (spec 0019), and the performance report (spec 0027). Each has its own
+# package.json; the site's CI install leaves the others' packages out.
 packages:
+  - perf
   - studio
   - workers/*
 
@@ -12,3 +13,7 @@ packages:
 allowBuilds:
   esbuild: true
   workerd: true
+
+minimumReleaseAgeExclude:
+  - '@paulirish/trace_engine@0.0.72'
+  - lighthouse@13.9.0

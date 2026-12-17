@@ -1,9 +1,10 @@
 {
   "extends": "astro/tsconfigs/strict",
   "include": [".astro/types.d.ts", "**/*"],
-  // The Studio and the relay Worker are their own packages, each with its
-  // own tsconfig (spec 0019), so `astro check` leaves them out.
-  "exclude": ["dist", "studio", "workers"],
+  // The Studio, the relay Worker (spec 0019), and the performance report
+  // (spec 0027) are their own packages, each with its own tsconfig, so
+  // `astro check` leaves them out.
+  "exclude": ["dist", "perf", "studio", "workers"],
   "compilerOptions": {
     "jsx": "react-jsx",
     "jsxImportSource": "react"

@@ -13,6 +13,10 @@ yarn-error.log*
 pnpm-debug.log*
 
 
+# performance report results (spec 0027)
+perf/results/
+perf/previous/
+
 # environment variables
 .env
 .env.production

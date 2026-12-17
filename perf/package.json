@@ -1,0 +1,22 @@
+{
+  "name": "bim-delivery-perf",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "measure": "node src/measure.ts",
+    "report": "node src/report.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "chrome-launcher": "1.2.3",
+    "lighthouse": "13.9.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "typescript": "^6.0.0"
+  }
+}
