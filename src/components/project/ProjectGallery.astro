@@ -122,9 +122,10 @@ interface Props {
 const { labelledBy, tiles, cue, entranceFrom, filter } = Astro.props;
 
 /**
- * The tiles a desktop shows at load, its first row. Their photos load
- * eagerly and they take the load entrance; every later one is lazy and moves
- * only by the scroll reveal.
+ * The tiles a desktop shows at load, its first row. They take the load
+ * entrance; every later one moves only by the scroll reveal. Every photo is
+ * lazy, the first row's too (2026-12-17): loaded eagerly, they shared a
+ * phone's connection with the hero photo and held it back by over a second.
  */
 const FIRST_ROW = 2;
 
@@ -172,7 +173,7 @@ const enterStep = (index: number): number | undefined =>
             photo={project.image}
             widths={[640, 960, 1280, 1600, 2000]}
             sizes="(min-width: 48rem) 50vw, 100vw"
-            loading={index < FIRST_ROW ? 'eager' : 'lazy'}
+            loading="lazy"
             class="size-full object-cover object-center transition-[scale] duration-500 ease-out motion-safe:group-hover:scale-105"
           />
         </div>

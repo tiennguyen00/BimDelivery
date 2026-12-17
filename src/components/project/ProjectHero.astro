@@ -60,9 +60,10 @@
  *   and, for the filter, `no-js:hidden`, so a hidden filter leaves no gap.
  *
  * The photo is the page's largest paint, so it loads eagerly at a high fetch
- * priority.
+ * priority, as AVIF, a third lighter than the WebP behind it for a browser
+ * without AVIF (2026-12-17).
  */
-import { Image } from 'astro:assets';
+import { getImage, Image } from 'astro:assets';
 import Emphasis from '../ui/Emphasis.astro';
 import FilterSelect from './FilterSelect.astro';
 import type { ProjectPage } from '../../lib/content';
@@ -99,6 +100,18 @@ interface Props {
 
 const { heading, headingId, intro, image, filter } = Astro.props;
 
+const PHOTO_WIDTHS = [640, 960, 1280, 1600, 2000, 2400];
+const PHOTO_SIZES = '100vw';
+
+/** The home hero's phone quality; sharp's default (50) smears fine detail. */
+const avif = await getImage({
+  src: image.src,
+  inferSize: true,
+  widths: PHOTO_WIDTHS,
+  format: 'avif',
+  quality: 60,
+});
+
 /**
  * A tab's look, on the label's `<span>` after its hidden radio. Every tab is
  * the same weight, so choosing one never shifts its neighbours.
@@ -115,16 +128,24 @@ const tabClass =
     bandGutterClass,
   )}
 >
-  <Image
-    src={image.src}
-    alt={image.alt ?? ''}
-    inferSize
-    widths={[640, 960, 1280, 1600, 2000, 2400]}
-    sizes="100vw"
-    loading="eager"
-    fetchpriority="high"
-    class="absolute inset-0 -z-10 size-full object-cover object-center"
-  />
+  {/* `contents`, so the photo is laid out against the band, as a bare one. */}
+  <picture class="contents">
+    <source
+      type="image/avif"
+      srcset={avif.srcSet.attribute}
+      sizes={PHOTO_SIZES}
+    />
+    <Image
+      src={image.src}
+      alt={image.alt ?? ''}
+      inferSize
+      widths={PHOTO_WIDTHS}
+      sizes={PHOTO_SIZES}
+      loading="eager"
+      fetchpriority="high"
+      class="absolute inset-0 -z-10 size-full object-cover object-center"
+    />
+  </picture>
   <div aria-hidden="true" class="absolute inset-0 -z-10 bg-scrim-soft"></div>
   <div
     aria-hidden="true"

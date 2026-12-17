@@ -42,10 +42,13 @@ const lang = resolveLocale(Astro.currentLocale);
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    {/* Emits the @font-face rules and preloads the EB Garamond and Playfair files,
-        which Astro serves from this site's own origin. */}
-    <Font cssVariable="--font-garamond" preload />
-    <Font cssVariable="--font-playfair" preload />
+    {/* Emits the @font-face rules and preloads the upright EB Garamond and
+        Playfair files, which Astro serves from this site's own origin. The
+        italics are left out (2026-12-17): almost no page has an italic word,
+        and on a phone their 87KB held back the hero photo. A page that does
+        have one still fetches its file, from the same @font-face rules. */}
+    <Font cssVariable="--font-garamond" preload={[{ style: 'normal' }]} />
+    <Font cssVariable="--font-playfair" preload={[{ style: 'normal' }]} />
     <slot name="head" />
   </head>
   <body>

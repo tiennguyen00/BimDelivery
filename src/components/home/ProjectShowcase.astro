@@ -379,6 +379,18 @@ const outline = (index: number) => ['rounded-ui', isL(index) && L_SHAPE];
   }
 
   /*
+   * The photo is a background, which a browser fetches at once however far
+   * down the page it is, and on a phone its 270KB held back the hero photo.
+   * While the card is far off screen the browser skips it, so the photo waits
+   * until the page has loaded (checked in Chrome, 2026-12-17), with no
+   * script. Nothing shifts or is cut: the tile sizes the card, and the card
+   * already clips.
+   */
+  .card {
+    content-visibility: auto;
+  }
+
+  /*
    * The glare, daisyUI's: a soft light centred on the pointer
    * (`--glare-x`, `--glare-y` from `tilt.ts`), shown only while the card
    * tilts.

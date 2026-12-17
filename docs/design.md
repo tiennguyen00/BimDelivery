@@ -1157,7 +1157,8 @@ two across from `md`.
   fills ("4 projects shown") and a hidden "no projects match" block, a
   centred `h2` at `text-h3`, one `text-lead` line, and a secondary button
   that is a native `type="reset"` for the hero's form.
-- The first row (two tiles) loads eagerly and every later tile lazily. The
+- Every tile's photo loads lazily, the first row's too (2026-12-17), so on a
+  phone none competes with the hero photo. The
   page never renders the wall with no projects; it shows the empty state
   instead.
 
@@ -1178,8 +1179,8 @@ on it, then the filter.
 - **A photo band, not a `Section` tone**, built like the home hero: it slides
   up under the header card by `--header-h` and pads its content down by the
   same amount, borrows the band frame's gutters and padding, and carries
-  `focus-contrast`. The photo loads eagerly at high fetch priority, the
-  page's largest paint, and a `bg-scrim` layer covers all of it, so every
+  `focus-contrast`. The photo loads eagerly at high fetch priority, as AVIF
+  with a WebP fallback, the page's largest paint, and a `bg-scrim` layer covers all of it, so every
   word on the band is `heading` at 5.91:1 at worst. The `h1` takes no accent
   rule and no capitals.
 - **Its intro passes `onPhoto` to `Emphasis`**, so a `==` phrase there renders
@@ -1253,7 +1254,9 @@ spec 0005's "the photo stays still"):
   `transition-[scale] duration-500 ease-out motion-safe:group-hover:scale-105`
   on the photo. The box and the layout never move; the scrim deepens and
   the cue and facts unfold.
-- **The home showcase** (2026-10-24) is one photo split into panes: each
+- **The home showcase** (2026-10-24) is one photo split into panes, fetched
+  after the page has loaded while it is far off screen
+  (`content-visibility`, 2026-12-17): each
   pane paints its own window onto the one optimised file, so at rest the
   picture is unbroken across 8px `raised` seams. At rest a pane names only
   its categories (Playfair, `text-h3`, joined with ` · `; the line may
