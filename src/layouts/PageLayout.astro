@@ -69,12 +69,27 @@ const tagManager =
     <script is:inline>
       document.documentElement.classList.add('js');
     </script>
-    {/* Google Tag Manager's install snippet, as Google gives it. `gtag` must
-        push the `arguments` object itself, which the dataLayer reads a call
-        from; a rest array breaks it, hence the lint exception. */}
+    {/* Google Tag Manager's install snippet, with one change (2026-12-17):
+        the container, 180KB, is fetched once the page has loaded, because on
+        a phone it held back the hero photo by about a second. What the page
+        puts in the dataLayer before then waits there for it. The cost: a
+        visitor who leaves before the page has loaded is not counted. `gtag`
+        must push the `arguments` object itself, which the dataLayer reads a
+        call from; a rest array breaks it, hence the lint exception. */}
     {tagManager && (
       <>
-        <script is:inline async src={tagManagerSrc(tagManager)}></script>
+        <script is:inline define:vars={{ src: tagManagerSrc(tagManager) }}>
+          window.addEventListener(
+            'load',
+            () => {
+              const container = document.createElement('script');
+              container.async = true;
+              container.src = src;
+              document.head.append(container);
+            },
+            { once: true },
+          );
+        </script>
         <script is:inline>
           window.dataLayer = window.dataLayer || [];
           function gtag() {

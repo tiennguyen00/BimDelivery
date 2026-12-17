@@ -8,9 +8,10 @@
  * It is the one third party script on the site, an exception the SEO team
  * asked for to the zero JavaScript rule. `PageLayout` writes Google's
  * current install snippet (support.google.com/tagmanager/answer/14847097),
- * on production builds only: this `async` script, then a short inline one
- * that starts the `dataLayer` and `gtag`. The current snippet has no
- * `<noscript>` frame. Pure: an id in, the container's address out.
+ * on production builds only: this script, added once the page has loaded so
+ * it never slows the first photo (2026-12-17), and a short inline one that
+ * starts the `dataLayer` and `gtag`. The current snippet has no `<noscript>`
+ * frame. Pure: an id in, the container's address out.
  */
 export const tagManagerSrc = (id: string): string =>
   `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(id)}`;
