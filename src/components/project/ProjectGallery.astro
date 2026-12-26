@@ -81,6 +81,11 @@
  * the script fills ("4 projects shown") and the "no projects match" block it
  * shows in place of an emptied wall, whose button resets the form.
  *
+ * It also holds the More block (2026-12-26), shipped `hidden`: the script
+ * shows the first `pageSize` matching tiles, then unhides the block, a
+ * "Showing 8 of 23 projects" line over a secondary button that shows the
+ * next `pageSize`. With no script there is no block and every tile shows.
+ *
  * Motion: the list is a `data-reveal-stagger` container, so below the fold
  * each tile fades and rises in after the one before as it scrolls into view.
  * The first row also takes the load entrance, counting up from
@@ -115,7 +120,9 @@ interface Props {
     /** The form's id, for the reset button. */
     formId: string;
     lang: Locale;
-    copy: Pick<FilterCopy, 'results' | 'noResults'>;
+    /** The tiles shown at load, and how many more each More press adds. */
+    pageSize: number;
+    copy: Pick<FilterCopy, 'results' | 'noResults' | 'more'>;
   }>;
 }
 
@@ -240,6 +247,26 @@ const enterStep = (index: number): number | undefined =>
 
   {filter && (
     <>
+      <div
+        hidden
+        data-project-more={filter.pageSize}
+        class="mt-12 flex flex-col items-center gap-4 text-center"
+      >
+        <p
+          class="text-small text-ink-muted"
+          data-project-more-progress
+          data-locale={filter.lang}
+          data-template={filter.copy.more.progress}
+        />
+        <button
+          type="button"
+          aria-controls={filter.listId}
+          class={buttonClass('secondary')}
+          data-project-more-button
+        >
+          {filter.copy.more.button}
+        </button>
+      </div>
       <p
         role="status"
         class="sr-only"

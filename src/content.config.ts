@@ -824,6 +824,15 @@ const countText = text.refine((line) => line.includes('{count}'), {
     `must contain \`{count}\`, where the number goes: "${String(issue.input)}"`,
 });
 
+/** The More line, with `{shown}` and `{total}` where the two numbers go. */
+const progressText = text.refine(
+  (line) => line.includes('{shown}') && line.includes('{total}'),
+  {
+    error: (issue) =>
+      `must contain \`{shown}\` and \`{total}\`, where the numbers go: "${String(issue.input)}"`,
+  },
+);
+
 // The Project page's copy (spec 0014): the hero, the filter, the empty state,
 // and the closing band. Strict at every level, so a leftover key fails the
 // build by name. The tiles' words and photos are the `projects` entries.
@@ -866,6 +875,12 @@ const projectPage = defineCollection({
       results: z.strictObject({ one: countText, other: countText }),
       /** Shown in place of the wall when no project matches. */
       noResults: z.strictObject({ heading: text, text, reset: text }),
+      /**
+       * Under the wall while more projects match than it shows (2026-12-26):
+       * the line "Showing 8 of 23 projects", also read out after each change,
+       * and the button that shows the next ones.
+       */
+      more: z.strictObject({ progress: progressText, button: text }),
     }),
     /** The words under each tile's title, "Read more". */
     tileCue: text,

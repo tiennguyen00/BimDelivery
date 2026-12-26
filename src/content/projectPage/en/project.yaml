@@ -31,6 +31,10 @@ filter:
     heading: No projects match
     text: Try another service, country, or floor area.
     reset: Show all projects
+  # The wall shows 8 tiles, then 8 more per press (2026-12-26).
+  more:
+    progress: 'Showing {shown} of {total} projects'
+    button: Show more projects
 tileCue: Read more
 tileFacts:
   storeys: Storeys

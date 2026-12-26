@@ -34,6 +34,9 @@ const [page, projects, services] = await Promise.all([
 
 const FILTER_ID = 'project-filter';
 const LIST_ID = 'project-list';
+
+/** The tiles shown at load, then how many each More press adds (2026-12-26). */
+const PAGE_SIZE = 8;
 ---
 
 <PageLayout
@@ -75,7 +78,13 @@ const LIST_ID = 'project-list';
       tiles={galleryTiles(projects, page, lang)}
       cue={page.tileCue}
       entranceFrom={3}
-      filter={{ listId: LIST_ID, formId: FILTER_ID, lang, copy: page.filter }}
+      filter={{
+        listId: LIST_ID,
+        formId: FILTER_ID,
+        lang,
+        pageSize: PAGE_SIZE,
+        copy: page.filter,
+      }}
     />
   ) : (
     <Section tone="canvas" width="narrow" labelledBy="project-empty-heading">

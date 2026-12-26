@@ -1098,7 +1098,7 @@ band, its tone, and its heading id.
 | `tiles` | `readonly GalleryTile[]` (required), one or more, from `galleryTiles` | |
 | `cue` | `string` (required), `projectPage.tileCue` | |
 | `entranceFrom` | `number` | none |
-| `filter` | `{ listId, formId, lang, copy }`, the filter's side of the wall | none |
+| `filter` | `{ listId, formId, lang, pageSize, copy }`, the filter's side of the wall | none |
 
 The Project page's photo wall (spec 0014, revised 2026-10-09 after the
 engineer's reference): every project as a wide photo tile, one column, then
@@ -1157,6 +1157,17 @@ two across from `md`.
   fills ("4 projects shown") and a hidden "no projects match" block, a
   centred `h2` at `text-h3`, one `text-lead` line, and a secondary button
   that is a native `type="reset"` for the hero's form.
+- **The wall is paged** (2026-12-26): it shows the first `pageSize` matching
+  tiles (8, set in `project.astro`), and under them a centred More block,
+  48px below the wall: a `text-small` `ink-muted` line, "Showing 8 of 23
+  projects" (`projectPage.filter.more.progress`), over a secondary button
+  (`more.button`) that shows the next 8. The filter always searches every
+  project and the page cuts its matches; each filter change starts again
+  from 8. The block hides once every match shows, and ships `hidden`, so
+  with no script every tile shows and there is no button. After a press,
+  focus moves to the first new tile's link, and the status line reads the
+  progress line out (it does so after a filter change too, while the matches
+  run past one page).
 - Every tile's photo loads lazily, the first row's too (2026-12-17), so on a
   phone none competes with the hero photo. The
   page never renders the wall with no projects; it shows the empty state
@@ -1612,7 +1623,8 @@ pages use the same reveal script and add the carousel (spec 0013).
 - **The filter redeal** on the Project page (2026-10-26): after each change
   to the filter, the tiles it shows on screen enter again through
   `enter.ts`, the load entrance's fade and 24px rise over 600ms, 80ms apart
-  from the first; tiles it hides go at once. A tile the scroll reveal still
+  from the first; tiles it hides go at once. A More press plays only the new
+  tiles in, the same way (2026-12-26). A tile the scroll reveal still
   holds reveals by its own rule (above). Under reduced motion the wall
   simply redraws. The hero's `h1` has no rule. The empty state and the accent band
   do not move. On hover a tile's photo slowly zooms to 105% (`motion-safe`

@@ -41,7 +41,8 @@
  *
  * The same entrance replays after a filter change (2026-10-26): the tiles
  * the filter shows on screen enter again, 80ms apart, from the first one
- * (`replayFiltered`, below). There is no hold to lift there: the filter
+ * (`replayFiltered`, below). After a More press only the new tiles enter
+ * (2026-12-26). There is no hold to lift there: the filter
  * shows a tile and this plays it in the same task, before any paint.
  *
  * Writes go through `setAttribute` and `style.removeProperty`, never
@@ -120,17 +121,35 @@ const isRevealHeld = (element: HTMLElement): boolean =>
   element.style.getPropertyValue('opacity') === '0';
 
 /**
+ * The tiles the event names in `detail.tiles`: every shown one after a
+ * filter change, only the new ones after a More press (2026-12-26).
+ * Undefined when it names none.
+ */
+const namedTiles = (event: Event): readonly unknown[] | undefined => {
+  const detail: unknown = event instanceof CustomEvent ? event.detail : null;
+  if (typeof detail !== 'object' || detail === null || !('tiles' in detail)) {
+    return undefined;
+  }
+  const { tiles }: { tiles: unknown } = detail;
+  return Array.isArray(tiles) ? tiles : undefined;
+};
+
+/**
  * After a filter change, every tile it shows on screen enters again, one
- * after another, so the visitor sees the wall redealt. A tile the scroll
- * reveal still holds is left to it, which plays it the same way. Anything
- * still moving from an earlier change or the load is cancelled first, so a
- * quick second change starts clean.
+ * after another, so the visitor sees the wall redealt; after a More press,
+ * only the new ones do. The event names them, and with no names every shown
+ * tile plays. A tile the scroll reveal still holds is left to it, which
+ * plays it the same way. Anything still moving from an earlier change or the
+ * load is cancelled first, so a quick second change starts clean.
  */
 const replayFiltered = (event: Event): void => {
   const list = event.target;
   if (!wantsMotion() || !(list instanceof HTMLElement)) return;
 
-  const toPlay = [...list.children]
+  const candidates: readonly unknown[] = namedTiles(event) ?? [
+    ...list.children,
+  ];
+  const toPlay = candidates
     .filter(
       (child): child is HTMLElement =>
         child instanceof HTMLElement && !child.hidden,
