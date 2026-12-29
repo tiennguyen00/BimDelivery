@@ -1159,15 +1159,14 @@ two across from `md`.
   that is a native `type="reset"` for the hero's form.
 - **The wall is paged** (2026-12-26): it shows the first `pageSize` matching
   tiles (8, set in `project.astro`), and under them a centred More block,
-  48px below the wall: a `text-small` `ink-muted` line, "Showing 8 of 23
-  projects" (`projectPage.filter.more.progress`), over a secondary button
-  (`more.button`) that shows the next 8. The filter always searches every
-  project and the page cuts its matches; each filter change starts again
-  from 8. The block hides once every match shows, and ships `hidden`, so
-  with no script every tile shows and there is no button. After a press,
-  focus moves to the first new tile's link, and the status line reads the
-  progress line out (it does so after a filter change too, while the matches
-  run past one page).
+  48px below the wall: a secondary button (`projectPage.filter.more.button`)
+  that shows the next 8. No count is shown beside it (2026-12-29). The filter
+  always searches every project and the page cuts its matches; each filter
+  change starts again from 8. The block hides once every match shows, and
+  ships `hidden`, so with no script every tile shows and there is no button.
+  After a press, focus moves to the first new tile's link, and the `sr-only`
+  status line reads out "Showing 16 of 23 projects" (`more.progress`; it does
+  so after a filter change too, while the matches run past one page).
 - Every tile's photo loads lazily, the first row's too (2026-12-17), so on a
   phone none competes with the hero photo. The
   page never renders the wall with no projects; it shows the empty state

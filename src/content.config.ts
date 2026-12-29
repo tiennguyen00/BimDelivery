@@ -824,7 +824,7 @@ const countText = text.refine((line) => line.includes('{count}'), {
     `must contain \`{count}\`, where the number goes: "${String(issue.input)}"`,
 });
 
-/** The More line, with `{shown}` and `{total}` where the two numbers go. */
+/** The paged wall's line, with `{shown}` and `{total}` for the two numbers. */
 const progressText = text.refine(
   (line) => line.includes('{shown}') && line.includes('{total}'),
   {
@@ -876,9 +876,9 @@ const projectPage = defineCollection({
       /** Shown in place of the wall when no project matches. */
       noResults: z.strictObject({ heading: text, text, reset: text }),
       /**
-       * Under the wall while more projects match than it shows (2026-12-26):
-       * the line "Showing 8 of 23 projects", also read out after each change,
-       * and the button that shows the next ones.
+       * The paged wall (2026-12-26). `progress`, "Showing 8 of 23 projects",
+       * is read out after each change and never shown; `button` sits under
+       * the wall while more projects match than it shows.
        */
       more: z.strictObject({ progress: progressText, button: text }),
     }),

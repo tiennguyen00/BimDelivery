@@ -31,7 +31,8 @@ filter:
     heading: No projects match
     text: Try another service, country, or floor area.
     reset: Show all projects
-  # The wall shows 8 tiles, then 8 more per press (2026-12-26).
+  # The wall shows 8 tiles, then 8 more per press (2026-12-26). `progress` is
+  # for screen readers only, not shown on the page.
   more:
     progress: 'Showing {shown} of {total} projects'
     button: Show more projects

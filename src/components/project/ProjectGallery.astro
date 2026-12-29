@@ -83,8 +83,9 @@
  *
  * It also holds the More block (2026-12-26), shipped `hidden`: the script
  * shows the first `pageSize` matching tiles, then unhides the block, a
- * "Showing 8 of 23 projects" line over a secondary button that shows the
- * next `pageSize`. With no script there is no block and every tile shows.
+ * secondary button that shows the next `pageSize`. "Showing 8 of 23
+ * projects" is only read out, on the status line, never shown (2026-12-29).
+ * With no script there is no block and every tile shows.
  *
  * Motion: the list is a `data-reveal-stagger` container, so below the fold
  * each tile fades and rises in after the one before as it scrolls into view.
@@ -250,14 +251,8 @@ const enterStep = (index: number): number | undefined =>
       <div
         hidden
         data-project-more={filter.pageSize}
-        class="mt-12 flex flex-col items-center gap-4 text-center"
+        class="mt-12 flex justify-center"
       >
-        <p
-          class="text-small text-ink-muted"
-          data-project-more-progress
-          data-locale={filter.lang}
-          data-template={filter.copy.more.progress}
-        />
         <button
           type="button"
           aria-controls={filter.listId}
@@ -274,6 +269,7 @@ const enterStep = (index: number): number | undefined =>
         data-locale={filter.lang}
         data-one={filter.copy.results.one}
         data-other={filter.copy.results.other}
+        data-progress={filter.copy.more.progress}
       />
       <div
         hidden

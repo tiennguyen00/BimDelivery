@@ -29,15 +29,15 @@
  *
  * - `data-project-filter` on the form, holding the id of the list it filters.
  * - `data-project-filter-status` on the polite status line, with the page's
- *   `data-locale` and the `data-one` and `data-other` templates, each with a
- *   `{count}` slot. A browser script cannot see `Astro.currentLocale`, the
+ *   `data-locale`, the `data-one` and `data-other` templates, each with a
+ *   `{count}` slot, and the `data-progress` template, with `{shown}` and
+ *   `{total}` slots. A browser script cannot see `Astro.currentLocale`, the
  *   reason `counters.ts` gives.
  * - `data-project-filter-empty` on the block shown in place of an emptied
  *   wall. Its button is a native `type="reset"` for the form.
  * - `data-project-more` on the More block, holding the page size, with
- *   `data-project-more-progress` (its `data-locale` and `data-template`,
- *   with `{shown}` and `{total}` slots) and `data-project-more-button`.
- *   Without it, or with no valid page size, every match shows.
+ *   `data-project-more-button` inside. Without it, or with no valid page
+ *   size, every match shows.
  *
  * A tile is hidden with the `hidden` attribute, so the grid closes up behind
  * it. A tile the scroll reveal is still holding back (`reveal.ts`) reveals
@@ -63,7 +63,6 @@ const FILTER_EVENT = 'project-filter:change';
 type More = Readonly<{
   root: HTMLElement;
   button: HTMLButtonElement;
-  progress: HTMLElement | null;
   /** The tiles shown at first, and how many each press adds. */
   pageSize: number;
 }>;
@@ -119,14 +118,14 @@ const countLine = (status: HTMLElement, count: number): string => {
   return template.replace('{count}', formatCount(locale, count));
 };
 
-/** "Showing 8 of 23 projects", for the More block's line. */
+/** "Showing 8 of 23 projects", read out while the matches run past one page. */
 const progressLine = (
-  progress: HTMLElement,
+  status: HTMLElement,
   shown: number,
   total: number,
 ): string => {
-  const { locale, template = '' } = progress.dataset;
-  return template
+  const { locale, progress = '' } = status.dataset;
+  return progress
     .replace('{shown}', formatCount(locale, shown))
     .replace('{total}', formatCount(locale, total));
 };
@@ -150,12 +149,7 @@ const draw = ({ form, tiles, empty, more }: Hooks, limit: number): Redraw => {
     tile.toggleAttribute('hidden', !showing.has(tile));
   });
   empty?.toggleAttribute('hidden', matching.length > 0);
-  if (more) {
-    more.root.toggleAttribute('hidden', shown.length >= matching.length);
-    more.progress?.replaceChildren(
-      progressLine(more.progress, shown.length, matching.length),
-    );
-  }
+  more?.root.toggleAttribute('hidden', shown.length >= matching.length);
   return { matching, shown };
 };
 
@@ -165,11 +159,9 @@ const draw = ({ form, tiles, empty, more }: Hooks, limit: number): Redraw => {
  */
 const announce = ({ status, more }: Hooks, { matching, shown }: Redraw) => {
   if (!status) return;
-  const progress =
-    more && matching.length > more.pageSize ? more.progress : null;
   status.replaceChildren(
-    progress
-      ? progressLine(progress, shown.length, matching.length)
+    matching.length > firstPage(more)
+      ? progressLine(status, shown.length, matching.length)
       : countLine(status, matching.length),
   );
 };
@@ -190,12 +182,7 @@ const findMore = (): More | null => {
   if (!root || !button || !Number.isInteger(pageSize) || pageSize < 1) {
     return null;
   }
-  return {
-    root,
-    button,
-    progress: root.querySelector<HTMLElement>('[data-project-more-progress]'),
-    pageSize,
-  };
+  return { root, button, pageSize };
 };
 
 const startFilter = (): void => {
