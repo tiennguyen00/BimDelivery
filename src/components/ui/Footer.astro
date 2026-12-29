@@ -1,8 +1,8 @@
 ---
 /**
  * The site footer (2026-12-29): a `canvas` band in four columns on desktop,
- * the brand with a short introduction and the social links, the site's pages,
- * the services, and how to reach the company. On a tablet the brand runs
+ * the brand with a short introduction, the site's pages, the services, and
+ * how to reach the company, the social links among them. On a tablet the brand runs
  * across the top with the links and the contact details side by side under
  * it; a phone stacks them, the two link lists still side by side. A `line`
  * hairline marks where it starts, since the band above it is usually
@@ -127,40 +127,14 @@ const contactIconClass = 'shrink-0 text-accent';
             alt={settings.logo.alt ?? ''}
             class="h-auto w-full max-w-80"
           />
-          <div class="mt-8 flex flex-col gap-4 font-semibold">
+          {/* As wide as the logo at most, so the copy wraps under it. */}
+          <div class="mt-8 flex max-w-80 flex-col gap-4 font-semibold">
             {footer.intro.map((line) => (
               <p>
                 <Emphasis text={line} />
               </p>
             ))}
           </div>
-          {settings.social.length > 0 && (
-            <ul class="mt-8 flex list-none flex-wrap gap-3 p-0">
-              {settings.social.map((account) => (
-                <li>
-                  <a
-                    href={account.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class={cx(
-                      linkClass,
-                      'gap-3 rounded-ui border border-field px-5 hover:border-accent',
-                    )}
-                  >
-                    <Icon
-                      name={account.network}
-                      size={18}
-                      class={contactIconClass}
-                    />
-                    {footer.socialLabel.replace(
-                      '{network}',
-                      SOCIAL_NAMES[account.network],
-                    )}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )}
         </div>
 
         {/* One landmark over both lists. From `lg` it takes the grid's two
@@ -211,6 +185,26 @@ const contactIconClass = 'shrink-0 text-accent';
                 </a>
               </li>
             )}
+            {settings.social.map((account) => (
+              <li class={contactItemClass}>
+                <Icon
+                  name={account.network}
+                  size={18}
+                  class={contactIconClass}
+                />
+                <a
+                  href={account.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class={linkClass}
+                >
+                  {footer.socialLabel.replace(
+                    '{network}',
+                    SOCIAL_NAMES[account.network],
+                  )}
+                </a>
+              </li>
+            ))}
             {/* The address wraps, so its pin sits on the first line. */}
             <li class="flex items-start gap-3 py-2.5">
               <Icon

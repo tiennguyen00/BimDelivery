@@ -667,11 +667,13 @@ contact icons turn `accent` on hover, and its marked copy goes through
 one light logo (`settings.logo`), the same as the header, filling its column up
 to 320px wide (`w-full max-w-80`), so the tagline is at its most readable here.
 
-- **The brand column** ends in the social links, each a `field` bordered box
-  with an `accent` 18px mark beside `footer.socialLabel`, "Follow on
+- **The brand column**'s copy wraps at the logo's 320px (`max-w-80`), so
+  nothing in it runs wider than the logo above.
+- **The social links** are rows of the contact list, between the website and
+  the address: an `accent` 18px mark beside `footer.socialLabel`, "Follow on
   LinkedIn". The name is visible, so the mark carries no `title`. They open in
-  a new tab and carry `rel="noopener noreferrer"`. An empty `social` list
-  drops the row.
+  a new tab and carry `rel="noopener noreferrer"`. An empty `social` list adds
+  no row.
 - **Explore** is the header's own items, then `navigation.footerLinks` (the
   blog). **Services** is every service, then the header's call to action. A
   page link to the call to action's address (Contact Us) is left out, so
