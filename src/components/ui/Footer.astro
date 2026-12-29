@@ -1,35 +1,53 @@
 ---
 /**
- * The site footer: a `canvas` band in three columns on desktop, stacked on a
- * phone. The brand and a short introduction, how to reach the company, and
- * where to follow it. A `line` hairline marks where it starts, since
- * the band above it is usually `canvas` too; it fades out towards both ends
- * (2026-10-13), so the footer opens with a soft rule, not a hard edge.
+ * The site footer (2026-12-29): a `canvas` band in four columns on desktop,
+ * the brand with a short introduction and the social links, the site's pages,
+ * the services, and how to reach the company. On a tablet the brand runs
+ * across the top with the links and the contact details side by side under
+ * it; a phone stacks them, the two link lists still side by side. A `line`
+ * hairline marks where it starts, since the band above it is usually
+ * `canvas` too; it fades out towards both ends (2026-10-13), so the footer
+ * opens with a soft rule, not a hard edge. The bottom row holds the copyright
+ * and the closing tagline.
  *
- * The site links are the header's job alone; the footer does not repeat them.
- * Footer only links (the blog, spec 0021; later the privacy page, feature
- * 13) sit in the bottom row, from `navigation.footerLinks`.
+ * The page links are the header's own, then the footer only ones (the blog,
+ * spec 0021; later the privacy page, feature 13) from
+ * `navigation.footerLinks`. The header's call to action closes the services
+ * list, so a page link to the same address is left out rather than said
+ * twice. None carries `aria-current`: that is the header's.
  *
  * The copy is `heading`, and the marked phrases go through `Emphasis`, so a
  * `==accent==` phrase is `accent` and a `**bold**` one stays `heading`. Links
  * and icons turn `accent` on hover. The base focus ring passes here (7.71:1),
  * so the band needs no `focus-contrast`.
  *
- * The social column (2026-10-24, in place of the certification column) names
- * each network beside its mark, so the icon is decorative and the visible
- * name is the link's accessible name.
+ * Each social link names its network beside the mark ("Follow on LinkedIn"),
+ * so the icon is decorative and the visible words are the accessible name.
  */
 import { Image } from 'astro:assets';
 import Emphasis from './Emphasis.astro';
 import Icon from './Icon.astro';
 import { bandGutterClass, bandWidthClass, cx } from './styles';
-import type { Link, Settings, SocialNetwork } from '../../lib/content';
+import type {
+  Link,
+  NavItem,
+  NavUi,
+  Settings,
+  SocialNetwork,
+} from '../../lib/content';
 import { telHref } from '../../lib/contact';
 import { formatAddress } from '../../lib/seo';
 
 interface Props {
-  /** The bottom row's links, `navigation.footerLinks`. */
+  /** The header's items; a dropdown among them is skipped. */
+  items: readonly NavItem[];
+  /** The footer only links, `navigation.footerLinks`, after the items. */
   footerLinks?: readonly Link[];
+  /** Every service, in order. Empty drops the services column. */
+  services: readonly Link[];
+  /** The header's call to action, last in the services list. */
+  cta?: Link;
+  ui: NavUi;
   settings: Settings;
   /**
    * The nav item the footer stands for, by its href, read by `nav-spy.ts` on
@@ -38,8 +56,29 @@ interface Props {
   navSection?: string;
 }
 
-const { footerLinks = [], settings, navSection } = Astro.props;
+const {
+  items,
+  footerLinks = [],
+  services,
+  cta,
+  ui,
+  settings,
+  navSection,
+} = Astro.props;
 const { contact, footer } = settings;
+
+const serviceLinks: readonly Link[] =
+  services.length > 0 ? [...services, ...(cta ? [cta] : [])] : [];
+
+const pageLinks: readonly Link[] = [
+  ...items.flatMap((item) => ('href' in item ? [item] : [])),
+  ...footerLinks,
+].filter((link) => !serviceLinks.some((other) => other.href === link.href));
+
+const linkColumns = [
+  { heading: footer.exploreHeading, links: pageLinks },
+  { heading: footer.servicesHeading, links: serviceLinks },
+].filter(({ links }) => links.length > 0);
 
 /**
  * The social networks' own spelling. `network` is the enum key, which is
@@ -64,6 +103,7 @@ const displayUrl = (url: string): string => url.replace(/^https?:\/\//, '');
 const headingClass =
   'text-h3 font-bold tracking-wide text-balance text-heading uppercase';
 const linkClass = 'inline-flex min-h-11 items-center hover:text-accent';
+const listClass = 'mt-6 flex list-none flex-col p-0';
 const contactItemClass = 'flex items-center gap-3';
 const contactIconClass = 'shrink-0 text-accent';
 ---
@@ -80,8 +120,8 @@ const contactIconClass = 'shrink-0 text-accent';
        edges line up with the content above. */}
   <div class={cx(bandGutterClass, 'py-16 md:py-20')}>
     <div class={bandWidthClass.default}>
-      <div class="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-3 lg:gap-16">
-        <div>
+      <div class="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-[34fr_17fr_19fr_28fr] lg:gap-x-8">
+        <div class="md:col-span-2 lg:col-span-1">
           <Image
             src={settings.logo.src}
             alt={settings.logo.alt ?? ''}
@@ -94,13 +134,60 @@ const contactIconClass = 'shrink-0 text-accent';
               </p>
             ))}
           </div>
+          {settings.social.length > 0 && (
+            <ul class="mt-8 flex list-none flex-wrap gap-3 p-0">
+              {settings.social.map((account) => (
+                <li>
+                  <a
+                    href={account.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class={cx(
+                      linkClass,
+                      'gap-3 rounded-ui border border-field px-5 hover:border-accent',
+                    )}
+                  >
+                    <Icon
+                      name={account.network}
+                      size={18}
+                      class={contactIconClass}
+                    />
+                    {footer.socialLabel.replace(
+                      '{network}',
+                      SOCIAL_NAMES[account.network],
+                    )}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
 
+        {/* One landmark over both lists. From `lg` it takes the grid's two
+             middle columns as its own, so its gap must match the grid's. */}
+        <nav
+          aria-label={ui.footerNavLabel}
+          class="grid grid-cols-2 gap-x-6 lg:col-span-2 lg:grid-cols-subgrid lg:gap-x-8"
+        >
+          {linkColumns.map(({ heading, links }) => (
+            <div>
+              <h2 class={headingClass}>{heading}</h2>
+              <ul class={listClass}>
+                {links.map((link) => (
+                  <li>
+                    <a href={link.href} class={linkClass}>
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
+
         <div>
-          <h2 class={cx(headingClass, 'lg:text-center')}>
-            {footer.contactHeading}
-          </h2>
-          <ul class="mt-6 flex list-none flex-col p-0 lg:items-center">
+          <h2 class={headingClass}>{footer.contactHeading}</h2>
+          <ul class={listClass}>
             <li class={contactItemClass}>
               <Icon name="phone" size={18} class={contactIconClass} />
               <a
@@ -124,62 +211,26 @@ const contactIconClass = 'shrink-0 text-accent';
                 </a>
               </li>
             )}
-            <li class={cx(contactItemClass, 'min-h-11 py-2')}>
-              <Icon name="map-pin" size={18} class={contactIconClass} />
+            {/* The address wraps, so its pin sits on the first line. */}
+            <li class="flex items-start gap-3 py-2.5">
+              <Icon
+                name="map-pin"
+                size={18}
+                class={cx(contactIconClass, 'mt-0.75')}
+              />
               <address class="not-italic">
                 {formatAddress(contact.address)}
               </address>
             </li>
           </ul>
         </div>
-
-        {/* From `lg` the social column hugs its links and sits at the end of
-             its cell, so its right edge meets the frame's, as the header's
-             CTA does. */}
-        {settings.social.length > 0 && (
-          <div class="md:col-span-2 lg:col-span-1 lg:justify-self-end">
-            <h2 class={headingClass}>{footer.socialHeading}</h2>
-            <ul class="mt-6 grid list-none grid-cols-2 gap-x-6 p-0 lg:grid-cols-[auto_auto] lg:gap-x-10">
-              {settings.social.map((account) => (
-                <li>
-                  <a
-                    href={account.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class={cx(linkClass, 'gap-3')}
-                  >
-                    <Icon
-                      name={account.network}
-                      size={18}
-                      class={contactIconClass}
-                    />
-                    {SOCIAL_NAMES[account.network]}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
       </div>
 
       <div class="mt-12 flex flex-col gap-2 border-t border-line pt-6 md:flex-row md:items-center md:justify-between">
         <p>{footer.copyright}</p>
-        {
-          /* The blog's link today; feature 13's privacy page lands here as a
-           content edit, with no code change. Absent or empty, the row is just
-           the copyright. */
-          footerLinks.length > 0 && (
-            <ul class="flex list-none flex-wrap gap-x-6 p-0">
-              {footerLinks.map((link) => (
-                <li>
-                  <a href={link.href} class="hover:text-accent">
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )
-        }
+        <p class="font-semibold">
+          <Emphasis text={footer.tagline} />
+        </p>
       </div>
     </div>
   </div>

@@ -1157,7 +1157,17 @@ const headCellClass =
           siteName={settings.siteName}
           currentPath="/"
         />
-        <Footer footerLinks={navigation.footerLinks} settings={settings} />
+        <Footer
+          items={navigation.items}
+          footerLinks={navigation.footerLinks}
+          services={services.map(({ title, slug }) => ({
+            label: title,
+            href: `/${slug}`,
+          }))}
+          cta={navigation.cta}
+          ui={navigation.ui}
+          settings={settings}
+        />
       </div>
     </Section>
 

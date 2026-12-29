@@ -54,7 +54,10 @@ footer:
   intro:
     - Building ==better AEC projects== through BIM
     - At ==BIM Delivery==, we deliver reliable BIM solutions that bring ==quality==, ==accuracy==, and ==value== to every project through a ==collaborative==, ==client-focused approach==.
-    - '==Trusted BIM partner== for the ==global AEC industry=='
+  exploreHeading: Explore
+  servicesHeading: Services
   contactHeading: Contact info
-  socialHeading: Follow us
+  # {network} is the network's name: "Follow on LinkedIn".
+  socialLabel: Follow on {network}
+  tagline: '==Trusted BIM partner== for the ==global AEC industry=='
   copyright: © BIM Delivery. All rights reserved.

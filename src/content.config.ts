@@ -320,14 +320,22 @@ const settings = defineCollection({
           url: z.url({ protocol: /^https$/ }),
         }),
       ),
-      // The footer band. In `intro` a `==phrase==` renders in the accent and
+      // The footer band. In `intro` and `tagline` a `==phrase==` renders in the accent and
       // a `**phrase**` in bold.
       footer: z.strictObject({
         intro: z.array(emphasisText).min(1),
+        /** Over the site's pages, and over the services. */
+        exploreHeading: text,
+        servicesHeading: text,
         contactHeading: text,
-        /** The heading over the social links column. */
-        socialHeading: text,
+        /** A social link's words, with `{network}` where its name goes. */
+        socialLabel: text.refine((line) => line.includes('{network}'), {
+          error: (issue) =>
+            `must contain \`{network}\`, where the network's name goes: "${String(issue.input)}"`,
+        }),
         copyright: text,
+        /** The closing line, at the end of the bottom row. */
+        tagline: emphasisText,
       }),
     }),
 });
@@ -358,7 +366,7 @@ const navigation = defineCollection({
       backToTop: text,
     }),
     /**
-     * Footer only links, in the footer's bottom row (spec 0021): the blog,
+     * Footer only links, after the pages in its Explore list (spec 0021): the blog,
      * later the privacy page feature 13 adds. The `/blog` link's label is
      * also the name of a post's middle breadcrumb.
      */

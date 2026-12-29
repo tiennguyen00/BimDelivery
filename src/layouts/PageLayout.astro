@@ -23,7 +23,7 @@ import Header from '../components/ui/Header.astro';
 import Footer from '../components/ui/Footer.astro';
 import Icon from '../components/ui/Icon.astro';
 import { resolveLocale } from '../i18n/locales';
-import { getNavigation, getSettings } from '../lib/content';
+import { getNavigation, getServices, getSettings } from '../lib/content';
 import type { PageHead } from '../lib/seo';
 import { tagManagerSrc } from '../lib/tag-manager';
 // Runs spec 0002's cross entry checks once per build. See the file for why.
@@ -36,9 +36,10 @@ interface Props {
 const { head } = Astro.props;
 
 const lang = resolveLocale(Astro.currentLocale);
-const [navigation, settings] = await Promise.all([
+const [navigation, settings, services] = await Promise.all([
   getNavigation(lang),
   getSettings(lang),
+  getServices(lang),
 ]);
 
 /**
@@ -141,7 +142,14 @@ const tagManager =
    * the nav with the scroll (home, `nav-spy.ts`) it stands for Contact Us.
    */}
   <Footer
+    items={navigation.items}
     footerLinks={navigation.footerLinks}
+    services={services.map(({ title, slug }) => ({
+      label: title,
+      href: `/${slug}`,
+    }))}
+    cta={navigation.cta}
+    ui={navigation.ui}
     settings={settings}
     navSection="/contact-us"
   />

@@ -649,31 +649,37 @@ listener**.
 | Prop | Type | Default |
 |---|---|---|
 | `items` | `readonly NavItem[]` (required) | |
+| `footerLinks` | `readonly Link[]` | `[]` |
+| `services` | `readonly Link[]` (required, may be empty) | |
+| `cta` | `Link` | none |
 | `ui` | `NavUi` (required) | |
-| `legal` | `readonly Link[]` (required, may be empty) | |
 | `settings` | `Settings` (required) | |
+| `navSection` | `string` | none |
 
-A `canvas` band with a `line` hairline on top: brand, contact, and social,
-three columns at `lg`, two at `md` (social spanning both), one below. Copy is
-`heading`, links and contact icons turn `accent` on hover, and its marked copy
-goes through `Emphasis`. The base ring passes there, so no `focus-contrast`.
-It shows the one light logo (`settings.logo`), the same as the header, filling
-its column up to 320px wide (`w-full max-w-80`), so the tagline is at its most
-readable here.
+A `canvas` band with a `line` hairline on top, in four columns from `lg`
+(2026-12-29, the engineer's reference): brand, Explore, Services, and Contact
+info, at 34 / 17 / 19 / 28 of the default band width, so both outer edges meet
+the header's. At `md` the brand runs across the top with the link lists and
+the contact list side by side below; on a phone they stack, the two link lists
+still side by side. Every column is left aligned. Copy is `heading`, links and
+contact icons turn `accent` on hover, and its marked copy goes through
+`Emphasis`. The base ring passes there, so no `focus-contrast`. It shows the
+one light logo (`settings.logo`), the same as the header, filling its column up
+to 320px wide (`w-full max-w-80`), so the tagline is at its most readable here.
 
-- **The social column** (2026-10-24, replacing the certification column and
-  the brand column's icon row): `footer.socialHeading` over a two column list,
-  each link an `accent` 18px mark beside the network's name, the same shape as
-  a contact row. The name is visible, so the mark carries no `title`.
-
-- Both link columns come from the same `getNavigation` call the header uses, so
-  the two can never fall out of step and a fourth service file appears in both.
+- **The brand column** ends in the social links, each a `field` bordered box
+  with an `accent` 18px mark beside `footer.socialLabel`, "Follow on
+  LinkedIn". The name is visible, so the mark carries no `title`. They open in
+  a new tab and carry `rel="noopener noreferrer"`. An empty `social` list
+  drops the row.
+- **Explore** is the header's own items, then `navigation.footerLinks` (the
+  blog). **Services** is every service, then the header's call to action. A
+  page link to the call to action's address (Contact Us) is left out, so
+  nothing is listed twice. Both sit in one `<nav>` named by
+  `ui.footerNavLabel`, and a fourth service file appears here by itself.
+- **The bottom row** is the copyright, with `footer.tagline` at the far end.
 - Footer links **never** carry `aria-current`. That belongs to the header, so a
   screen reader hears the current page once.
-- An empty `social` list drops the whole column, and an empty `legal` list leaves
-  just the copyright. Neither renders an empty row.
-- Social links open in a new tab and carry `rel="noopener noreferrer"`.
-
 
 ### `MediaText` · `src/components/ui/MediaText.astro`
 
